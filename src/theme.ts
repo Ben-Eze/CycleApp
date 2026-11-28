@@ -13,4 +13,19 @@ export const colors = {
   danger: '#dc2626',
 };
 
+// The ride blob: light purple before a ride, light orange once riding. Fills stay light so its
+// dark label (with a light-orange outline) reads on every state.
+export const blob = {
+  idle: '#ddd6fe', // light purple
+  loading: '#e5e7eb',
+  listening: '#fdba74', // light orange
+  awake: '#fb923c', // a stronger orange while it waits for your request
+  thinking: '#c4b5fd',
+  muted: '#d1d5db',
+  safety: '#f87171',
+  labelOutline: '#fed7aa', // light orange
+  font: 'Fredoka_600SemiBold',
+  fontLight: 'Fredoka_500Medium',
+};
+
 export const space = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 };

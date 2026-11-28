@@ -11,7 +11,7 @@ import { Muted, SectionTitle } from '@/components/ui';
 import { startRide, useSession } from '@/ride/session';
 import { addPlanFile, isPdf, isTextFile, planIsEmpty, removePlanFile, setPlanText, usePlan } from '@/storage/plan';
 import { useSettings } from '@/storage/settings';
-import { colors, space } from '@/theme';
+import { blob, colors, space } from '@/theme';
 
 // Prepare context for a ride (an agenda, a reading, questions to think through), then start the ride with it.
 export default function PlanRide() {
@@ -49,6 +49,7 @@ export default function PlanRide() {
         <View style={styles.blob}>
           <Blob
             size={200}
+            color={blob.idle}
             label={planIsEmpty(plan) ? 'Start ride' : 'Start ride with plan'}
             onPress={start}
             accessibilityLabel="Start a ride with this plan"
