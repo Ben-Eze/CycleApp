@@ -23,7 +23,6 @@ import { colors, space } from '@/theme';
 const GESTURES: { value: ButtonGesture; label: string }[] = [
   { value: 'single', label: '1 press' },
   { value: 'double', label: '2 presses' },
-  { value: 'triple', label: '3 presses' },
   { value: 'off', label: 'Off' },
 ];
 
