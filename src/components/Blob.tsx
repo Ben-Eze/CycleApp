@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
@@ -31,8 +31,8 @@ type Props = {
 
 export function Blob({ size = 260, label, sublabel, color, pulsing, onPress, onLongPress, accessibilityLabel }: Props) {
   const path = useMemo(() => blobPath(size), [size]);
-  const scale = useRef(new Animated.Value(1)).current;
-  const spin = useRef(new Animated.Value(0)).current;
+  const [scale] = useState(() => new Animated.Value(1));
+  const [spin] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     if (!pulsing) {

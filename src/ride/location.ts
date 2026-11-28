@@ -41,7 +41,7 @@ export async function startTracking(): Promise<string | null> {
   if (bg?.granted) {
     await Location.startLocationUpdatesAsync(TASK, {
       accuracy: Location.Accuracy.BestForNavigation,
-      activityType: Location.LocationActivityType.Fitness,
+      activityType: Location.ActivityType.Fitness,
       distanceInterval: 8,
       pausesUpdatesAutomatically: false,
       showsBackgroundLocationIndicator: true,
