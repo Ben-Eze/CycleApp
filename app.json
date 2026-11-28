@@ -11,7 +11,10 @@
       "supportsTablet": false,
       "bundleIdentifier": "com.cycleapp.app",
       "infoPlist": {
-        "UIBackgroundModes": ["audio", "location"],
+        "UIBackgroundModes": [
+          "audio",
+          "location"
+        ],
         "NSMicrophoneUsageDescription": "CycleApp listens to you during a ride so it can take notes hands-free."
       }
     },
@@ -47,7 +50,8 @@
         {
           "enableEntitlements": false
         }
-      ]
+      ],
+      "expo-font"
     ],
     "experiments": {
       "typedRoutes": true
