@@ -1,10 +1,13 @@
-import { File } from 'expo-file-system';
+import { Directory, File, Paths } from 'expo-file-system';
 
-import { dataDir } from '@/lib/fs';
 import { createStore, useStore } from '@/lib/store';
 import { MODELS, type ModelInfo } from './catalog';
 
-const modelsDir = () => dataDir('models');
+function modelsDir() {
+  const dir = new Directory(Paths.document, 'models');
+  if (!dir.exists) dir.create({ intermediates: true, idempotent: true });
+  return dir;
+}
 
 // Final location; only exists once a download fully completed.
 export const modelFile = (m: ModelInfo) => new File(modelsDir(), m.fileName);

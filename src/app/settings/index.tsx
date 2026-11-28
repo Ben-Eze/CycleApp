@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
 import * as Speech from 'expo-speech';
-import { SymbolView } from 'expo-symbols';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Icon } from '@/components/Icon';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button, Choice, Muted } from '@/components/ui';
 import { modelById } from '@/models/catalog';
@@ -57,7 +57,7 @@ function LinkRow({ label, detail, onPress }: { label: string; detail?: string; o
     <Pressable onPress={onPress} style={({ pressed }) => [styles.link, pressed && { opacity: 0.6 }]} accessibilityRole="button">
       <Text style={styles.linkText}>{label}</Text>
       {detail ? <Muted>{detail}</Muted> : null}
-      <SymbolView name="chevron.right" size={16} tintColor={colors.muted} />
+      <Icon name="chevron" size={16} color={colors.muted} />
     </Pressable>
   );
 }

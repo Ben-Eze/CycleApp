@@ -1,23 +1,24 @@
 import * as Clipboard from 'expo-clipboard';
 import { useLocalSearchParams } from 'expo-router';
 import * as Sharing from 'expo-sharing';
-import { SymbolView } from 'expo-symbols';
 import { useMemo, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Icon } from '@/components/Icon';
 import { RideMap } from '@/components/RideMap';
+import { notify } from '@/lib/dialog';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button, Muted, SectionTitle } from '@/components/ui';
 import { runResearch } from '@/agent/after-ride';
 import { useSession } from '@/ride/session';
 import { useSettings } from '@/storage/settings';
-import { loadRide, noteFile, rideBundleFile, rideGpxFile, transcriptText, useRidesIndex, type Note } from '@/storage/rides';
+import { loadRide, noteUri, rideBundleUri, rideGpxUri, transcriptText, useRidesIndex, type Note } from '@/storage/rides';
 import { colors, space } from '@/theme';
 
 async function share(uri: string, mimeType: string) {
   if (!(await Sharing.isAvailableAsync())) {
-    Alert.alert('Sharing is not available on this device.');
+    notify('Sharing is not available on this device.');
     return;
   }
   await Sharing.shareAsync(uri, { mimeType, UTI: mimeType === 'text/markdown' ? 'net.daringfireball.markdown' : undefined });
@@ -54,11 +55,11 @@ export default function RideScreen() {
     setTimeout(() => setCopied(false), 1500);
   }
 
-  const shareNote = (note: Note) => share(noteFile(ride.id, note).uri, 'text/markdown');
-  const shareAll = () => share(rideBundleFile(ride).uri, 'text/markdown');
+  const shareNote = (note: Note) => share(noteUri(ride.id, note), 'text/markdown');
+  const shareAll = () => share(rideBundleUri(ride), 'text/markdown');
   function shareGpx() {
-    const gpx = rideGpxFile(ride!);
-    if (gpx) share(gpx.uri, 'application/gpx+xml');
+    const gpx = rideGpxUri(ride!);
+    if (gpx) share(gpx, 'application/gpx+xml');
   }
 
   const pending = ride.research.filter((r) => r.status !== 'done');
@@ -80,7 +81,7 @@ export default function RideScreen() {
         <SectionTitle
           right={
             <Pressable onPress={copyTranscript} style={styles.iconButton} accessibilityLabel="Copy transcript" hitSlop={8}>
-              <SymbolView name={copied ? 'checkmark' : 'doc.on.doc'} size={20} tintColor={colors.ink} />
+              <Icon name={copied ? 'check' : 'copy'} size={20} color={colors.ink} />
             </Pressable>
           }
         >
@@ -97,7 +98,7 @@ export default function RideScreen() {
             ride.notes.length ? (
               <Pressable onPress={shareAll} style={styles.shareAll} accessibilityRole="button" hitSlop={8}>
                 <Text style={styles.shareAllText}>Share all</Text>
-                <SymbolView name="square.and.arrow.up" size={18} tintColor={colors.ink} />
+                <Icon name="share" size={18} color={colors.ink} />
               </Pressable>
             ) : null
           }
@@ -108,7 +109,7 @@ export default function RideScreen() {
           <View style={styles.files}>
             {ride.notes.map((note) => (
               <Pressable key={note.name} onPress={() => shareNote(note)} style={styles.file} accessibilityLabel={`Share ${note.name}`}>
-                <SymbolView name="square.and.arrow.up" size={16} tintColor={colors.awake} style={styles.fileShare} />
+                <Icon name="share" size={16} color={colors.awake} style={styles.fileShare} />
                 <Text style={styles.fileName} numberOfLines={2}>
                   {note.name}
                 </Text>
@@ -137,7 +138,7 @@ export default function RideScreen() {
             ride.track.length > 1 ? (
               <Pressable onPress={shareGpx} style={styles.shareAll} hitSlop={8}>
                 <Text style={styles.shareAllText}>GPX</Text>
-                <SymbolView name="square.and.arrow.up" size={18} tintColor={colors.ink} />
+                <Icon name="share" size={18} color={colors.ink} />
               </Pressable>
             ) : null
           }

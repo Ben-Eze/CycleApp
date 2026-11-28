@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Blob } from '@/components/Blob';
+import { Icon } from '@/components/Icon';
+import { confirm } from '@/lib/dialog';
 import { Tray } from '@/components/Tray';
 import { endRide, startRide, toggleMute, useSession, wake, type Phase } from '@/ride/session';
 import { colors, space } from '@/theme';
@@ -48,19 +49,11 @@ export default function Home() {
     else wake();
   }
 
-  function confirmEnd() {
+  async function confirmEnd() {
     if (!riding) return;
-    Alert.alert('End ride?', 'Your notes, transcript and route will be saved.', [
-      { text: 'Keep riding', style: 'cancel' },
-      {
-        text: 'End ride',
-        style: 'destructive',
-        onPress: async () => {
-          const id = await endRide();
-          if (id) router.push({ pathname: '/notes/[id]', params: { id } });
-        },
-      },
-    ]);
+    if (!(await confirm('End ride?', 'Your notes, transcript and route will be saved.', 'End ride', true))) return;
+    const id = await endRide();
+    if (id) router.push({ pathname: '/notes/[id]', params: { id } });
   }
 
   return (
@@ -93,10 +86,10 @@ export default function Home() {
         </View>
         {riding ? (
           <Pressable onPress={toggleMute} style={styles.mute} accessibilityRole="button" hitSlop={8}>
-            <SymbolView
-              name={session.phase === 'muted' ? 'mic.slash.fill' : 'mic.fill'}
+            <Icon
+              name={session.phase === 'muted' ? 'micOff' : 'mic'}
               size={22}
-              tintColor={session.phase === 'muted' ? colors.danger : colors.ink}
+              color={session.phase === 'muted' ? colors.danger : colors.ink}
             />
             <Text style={styles.muteText}>{session.phase === 'muted' ? 'Unmute' : 'Mute'}</Text>
           </Pressable>

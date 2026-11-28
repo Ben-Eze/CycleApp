@@ -1,10 +1,11 @@
 import * as DocumentPicker from 'expo-document-picker';
 import { router } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
-import { Alert, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Blob } from '@/components/Blob';
+import { Icon } from '@/components/Icon';
+import { notify } from '@/lib/dialog';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Muted, SectionTitle } from '@/components/ui';
 import { startRide, useSession } from '@/ride/session';
@@ -32,7 +33,7 @@ export default function PlanRide() {
 
   async function start() {
     if (riding) {
-      Alert.alert('A ride is already in progress', 'End it from the home screen first.');
+      notify('A ride is already in progress', 'End it from the home screen first.');
       return;
     }
     await startRide({ withPlan: true });
@@ -56,17 +57,17 @@ export default function PlanRide() {
 
         <SectionTitle>Upload files</SectionTitle>
         <Pressable onPress={pickFiles} style={styles.drop} accessibilityRole="button" accessibilityLabel="Add files">
-          <SymbolView name="doc.badge.plus" size={28} tintColor={colors.muted} />
+          <Icon name="addFile" size={28} color={colors.muted} />
           <Muted>Text, Markdown or PDF</Muted>
         </Pressable>
         {plan.files.map((f) => (
           <View key={f.id} style={styles.fileRow}>
-            <SymbolView name={isPdf(f) ? 'doc.richtext' : 'doc.plaintext'} size={20} tintColor={colors.ink} />
+            <Icon name={isPdf(f) ? 'pdf' : 'textFile'} size={20} color={colors.ink} />
             <Text style={styles.fileName} numberOfLines={1}>
               {f.name}
             </Text>
             <Pressable onPress={() => removePlanFile(f.id)} hitSlop={10} accessibilityLabel={`Remove ${f.name}`}>
-              <SymbolView name="xmark.circle.fill" size={20} tintColor={colors.muted} />
+              <Icon name="remove" size={20} color={colors.muted} />
             </Pressable>
           </View>
         ))}

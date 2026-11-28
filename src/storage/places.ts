@@ -1,19 +1,18 @@
-import { File } from 'expo-file-system';
-
-import { dataDir, newId, readJson, writeJson } from '@/lib/fs';
+import { readJson, writeJson } from '@/lib/fs';
+import { newId } from '@/lib/ids';
 import { createStore, useStore } from '@/lib/store';
 
 // Named places (home, office, a favourite café). Shown on ride maps and given to the agent as context.
 export type SavedPlace = { id: string; name: string; latitude: number; longitude: number };
 
-const file = () => new File(dataDir(), 'places.json');
+const FILE = 'places.json';
 
-export const placesStore = createStore<SavedPlace[]>(readJson(file(), []));
+export const placesStore = createStore<SavedPlace[]>(readJson(FILE, []));
 export const usePlaces = () => useStore(placesStore);
 
 function save(places: SavedPlace[]) {
   placesStore.set(places);
-  writeJson(file(), places);
+  writeJson(FILE, places);
 }
 
 export const addPlace = (place: Omit<SavedPlace, 'id'>) => save([...placesStore.get(), { ...place, id: newId() }]);
