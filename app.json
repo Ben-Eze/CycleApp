@@ -2,12 +2,18 @@
   "expo": {
     "name": "CycleApp",
     "slug": "CycleApp",
-    "version": "1.0.0",
+    "scheme": "cycleapp",
+    "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false,
+      "bundleIdentifier": "com.cycleapp.app",
+      "infoPlist": {
+        "UIBackgroundModes": ["audio", "location"],
+        "NSMicrophoneUsageDescription": "CycleApp listens to you during a ride so it can take notes hands-free."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -20,6 +26,31 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "CycleApp records your route during a ride, including when the screen is off, so notes can be pinned to where you said them.",
+          "locationWhenInUsePermission": "CycleApp records your route during a ride so notes can be pinned to where you said them.",
+          "motionUsagePermission": "CycleApp watches for sudden movements so it can stop talking when you need your attention on the road.",
+          "isIosBackgroundLocationEnabled": true
+        }
+      ],
+      "expo-maps",
+      "expo-sharing",
+      "expo-secure-store",
+      "expo-build-properties",
+      [
+        "llama.rn",
+        {
+          "enableEntitlements": false
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
     }
   }
 }
