@@ -7,10 +7,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
 import { RideMap } from '@/components/RideMap';
-import { notify } from '@/lib/dialog';
+import { notify, promptText } from '@/lib/dialog';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button, Muted, SectionTitle } from '@/components/ui';
 import { runResearch } from '@/agent/after-ride';
+import { renameRide } from '@/ride/live';
 import { useSession } from '@/ride/session';
 import { useSettings } from '@/storage/settings';
 import { loadRide, noteUri, rideBundleUri, rideGpxUri, transcriptText, useRidesIndex, type Note } from '@/storage/rides';
@@ -49,6 +50,11 @@ export default function RideScreen() {
 
   const transcript = transcriptText(ride);
 
+  async function rename() {
+    const title = await promptText('Rename ride', 'Give this ride a new title.', ride!.title);
+    if (title?.trim()) renameRide(ride!.id, title);
+  }
+
   async function copyTranscript() {
     await Clipboard.setStringAsync(transcript);
     setCopied(true);
@@ -76,7 +82,14 @@ export default function RideScreen() {
 
   return (
     <View style={styles.screen}>
-      <ScreenHeader title={ride.title} />
+      <ScreenHeader
+        title={ride.title}
+        right={
+          <Pressable onPress={rename} hitSlop={10} accessibilityRole="button" accessibilityLabel="Rename ride">
+            <Icon name="edit" size={22} color={colors.ink} />
+          </Pressable>
+        }
+      />
       <ScrollView contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + space.xl }]}>
         <SectionTitle
           right={

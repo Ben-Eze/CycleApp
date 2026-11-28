@@ -102,18 +102,27 @@ export async function runResearch(rideId: string, { retryFailed = false } = {}):
   const apiKey = await getApiKey();
   if (!apiKey) return;
   const client = claudeClient(apiKey);
-  const ride = loadRide(rideId);
-  if (!ride) return;
-  for (const item of ride.research) {
-    if (item.status === 'done' || (item.status === 'failed' && !retryFailed)) continue;
+  const start = loadRide(rideId);
+  if (!start) return;
+  const todo = start.research.filter((r) => r.status === 'pending' || (r.status === 'failed' && retryFailed));
+  for (const { topic, at } of todo) {
+    let result: { brief: string } | { error: string };
     try {
-      const brief = await research(client, item.topic, ride);
-      ride.notes.push({ name: `Research: ${item.topic}`.slice(0, 70), lines: toLines(brief), updated: Date.now() });
+      result = { brief: await research(client, topic, start) };
+    } catch (e) {
+      result = { error: e instanceof Error ? e.message : String(e) };
+    }
+    // Research takes a while: apply the result to the ride as it is now (it may have been renamed meanwhile).
+    const ride = loadRide(rideId);
+    const item = ride?.research.find((r) => r.at === at && r.topic === topic);
+    if (!ride || !item) return;
+    if ('brief' in result) {
+      ride.notes.push({ name: `Research: ${topic}`.slice(0, 70), lines: toLines(result.brief), updated: Date.now() });
       item.status = 'done';
       item.note = undefined;
-    } catch (e) {
+    } else {
       item.status = 'failed';
-      item.note = e instanceof Error ? e.message : String(e);
+      item.note = result.error;
     }
     saveRide(ride);
   }
@@ -129,9 +138,11 @@ export async function afterRide(rideId: string, llm: LocalLlm | null): Promise<v
     const client = apiKey ? claudeClient(apiKey) : null;
     try {
       const title = await makeTitle(ride, llm, client);
-      if (title) {
-        ride.title = title;
-        saveRide(ride);
+      // Only replace the automatic title: if the rider renamed the ride meanwhile, theirs stays.
+      const latest = loadRide(rideId);
+      if (title && latest && latest.title === ride.title) {
+        latest.title = title;
+        saveRide(latest);
       }
     } catch {
       // keep the default title

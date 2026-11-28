@@ -19,6 +19,7 @@ const ICONS = {
   chevron: ['chevron.right', 'chevron_right'],
   place: ['tree.fill', 'park'],
   trash: ['trash', 'delete'],
+  edit: ['pencil', 'edit'],
 } as const satisfies Record<string, readonly [SFSymbol, AndroidSymbol]>;
 
 export type IconName = keyof typeof ICONS;
