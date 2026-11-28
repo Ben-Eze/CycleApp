@@ -41,7 +41,13 @@ export function removePlanFile(id: string) {
   save({ ...plan, files: plan.files.filter((f) => f.id !== id) });
 }
 
-export const isTextFile = (f: PlanFile) =>
+// Removes every file and the text.
+export function clearPlan() {
+  for (const f of planStore.get().files) if (f.path) remove(f.path);
+  save({ text: '', files: [] });
+}
+
+export const isTextFile =(f: PlanFile) =>
   f.mimeType.startsWith('text/') || /\.(md|markdown|txt|csv|json)$/i.test(f.name);
 
 export const isPdf = (f: PlanFile) => f.mimeType === 'application/pdf' || /\.pdf$/i.test(f.name);
