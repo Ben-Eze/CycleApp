@@ -11,6 +11,7 @@ import { colors, space } from '@/theme';
 
 const BLOB: Record<Phase, { color?: string; label: string }> = {
   idle: { label: 'Tap to start ride' },
+  loading: { color: colors.paused, label: 'Starting…' },
   listening: { color: colors.riding, label: 'Tap or use wake button' },
   awake: { color: colors.awake, label: 'Listening…' },
   thinking: { color: colors.thinking, label: 'Thinking…' },
