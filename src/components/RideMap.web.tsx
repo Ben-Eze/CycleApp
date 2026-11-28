@@ -7,7 +7,7 @@ import { colors } from '@/theme';
 export function RideMap({ track, pins, height = 260 }: { track: TrackPoint[]; pins: Pin[]; height?: number }) {
   return (
     <View style={[styles.placeholder, { height }]}>
-      <Text style={{ color: colors.muted, textAlign: 'center' }}>
+      <Text style={{ color: colors.inkSoft, textAlign: 'center' }}>
         Map with the route ({track.length} points) and {pins.length} pins.{'\n'}Shown in the iOS app.
       </Text>
     </View>
@@ -16,9 +16,7 @@ export function RideMap({ track, pins, height = 260 }: { track: TrackPoint[]; pi
 
 const styles = StyleSheet.create({
   placeholder: {
-    borderRadius: 18,
-    borderWidth: 2,
-    borderColor: colors.ink,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.panel,

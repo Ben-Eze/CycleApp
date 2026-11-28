@@ -7,7 +7,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { notify } from '@/lib/dialog';
 import { Button, Muted } from '@/components/ui';
 import { addPlace, removePlace, usePlaces } from '@/storage/places';
-import { colors, space } from '@/theme';
+import { colors, pastel, radius, shadow, space } from '@/theme';
 
 // Saved locations: added where you stand, or by address.
 export default function PlacesScreen() {
@@ -55,19 +55,21 @@ export default function PlacesScreen() {
         contentContainerStyle={styles.body}
         ListHeaderComponent={
           <View style={styles.form}>
-            <TextInput style={styles.input} value={name} onChangeText={setName} placeholder="Name (Home, Office…)" placeholderTextColor={colors.muted} />
+            <TextInput style={styles.input} value={name} onChangeText={setName} placeholder="Name (Home, Office…)" placeholderTextColor={colors.inkSoft} />
             <Button title="Add where I am now" disabled={!name.trim() || busy} onPress={addHere} />
-            <TextInput style={styles.input} value={address} onChangeText={setAddress} placeholder="…or an address" placeholderTextColor={colors.muted} />
+            <TextInput style={styles.input} value={address} onChangeText={setAddress} placeholder="…or an address" placeholderTextColor={colors.inkSoft} />
             <Button title="Add address" kind="secondary" disabled={!address.trim() || busy} onPress={addByAddress} />
             <Muted>The agent knows how far you are from these places, and they show on ride maps.</Muted>
           </View>
         }
         renderItem={({ item }) => (
           <View style={styles.row}>
-            <Icon name="place" size={20} color={colors.riding} />
+            <View style={styles.tile}>
+              <Icon name="place" size={18} color={colors.ink} />
+            </View>
             <Text style={styles.name}>{item.name}</Text>
             <Pressable onPress={() => removePlace(item.id)} hitSlop={10} accessibilityLabel={`Remove ${item.name}`}>
-              <Icon name="trash" size={18} color={colors.muted} />
+              <Icon name="trash" size={18} color={colors.inkSoft} />
             </Pressable>
           </View>
         )}
@@ -79,8 +81,28 @@ export default function PlacesScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   body: { padding: space.md },
-  form: { gap: space.sm, marginBottom: space.lg },
-  input: { borderWidth: 1.5, borderColor: colors.ink, borderRadius: 10, paddingHorizontal: space.md, paddingVertical: 10, fontSize: 16 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.md, borderBottomWidth: 1, borderBottomColor: colors.faint },
-  name: { flex: 1, fontSize: 17 },
+  form: {
+    gap: space.sm + 2,
+    marginBottom: space.lg,
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.line,
+    padding: space.md,
+    ...shadow,
+  },
+  input: { backgroundColor: colors.sunken, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: 12, fontSize: 16, color: colors.ink },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm + 4,
+    padding: space.sm + 4,
+    marginBottom: space.sm,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  tile: { width: 36, height: 36, borderRadius: 13, backgroundColor: pastel.sage, alignItems: 'center', justifyContent: 'center' },
+  name: { flex: 1, fontSize: 17, color: colors.ink },
 });

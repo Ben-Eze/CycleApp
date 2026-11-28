@@ -20,6 +20,15 @@ const ICONS = {
   place: ['tree.fill', 'park'],
   trash: ['trash', 'delete'],
   edit: ['pencil', 'edit'],
+  speaker: ['speaker.wave.2.fill', 'volume_up'],
+  tap: ['hand.tap', 'touch_app'],
+  ear: ['ear', 'hearing'],
+  shield: ['shield', 'shield'],
+  chat: ['bubble.left', 'chat_bubble'],
+  sparkle: ['sparkles', 'auto_awesome'],
+  waveform: ['waveform', 'graphic_eq'],
+  puzzle: ['puzzlepiece', 'extension'],
+  location: ['location', 'near_me'],
 } as const satisfies Record<string, readonly [SFSymbol, AndroidSymbol]>;
 
 export type IconName = keyof typeof ICONS;

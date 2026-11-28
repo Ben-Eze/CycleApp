@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Icon } from '@/components/Icon';
+import { Icon, type IconName } from '@/components/Icon';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button, Choice, Muted } from '@/components/ui';
 import { modelById } from '@/models/catalog';
@@ -18,7 +18,7 @@ import {
   useSettings,
   type ButtonGesture,
 } from '@/storage/settings';
-import { colors, space } from '@/theme';
+import { colors, fonts, pastel, radius, shadow, space } from '@/theme';
 
 const GESTURES: { value: ButtonGesture; label: string }[] = [
   { value: 'single', label: '1 press' },
@@ -26,15 +26,24 @@ const GESTURES: { value: ButtonGesture; label: string }[] = [
   { value: 'off', label: 'Off' },
 ];
 
-// One bullet of the settings list from the sketch.
-function Item({ title, hint, children }: { title: string; hint?: string; children?: ReactNode }) {
+// One setting: a soft card with a pastel icon tile, a title, a hint and its controls.
+function Item({ title, hint, icon, tint, children }: { title: string; hint?: string; icon: IconName; tint: string; children?: ReactNode }) {
   return (
     <View style={styles.item}>
-      <Text style={styles.itemTitle}>• {title}</Text>
+      <View style={styles.itemHead}>
+        <View style={[styles.tile, { backgroundColor: tint }]}>
+          <Icon name={icon} size={18} color={colors.ink} />
+        </View>
+        <Text style={styles.itemTitle}>{title}</Text>
+      </View>
       {hint ? <Muted style={styles.hint}>{hint}</Muted> : null}
       {children}
     </View>
   );
+}
+
+function Group({ children }: { children: ReactNode }) {
+  return <Text style={styles.group}>{children}</Text>;
 }
 
 function Phrase({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
@@ -44,7 +53,7 @@ function Phrase({ value, onChange, placeholder }: { value: string; onChange: (v:
       defaultValue={value}
       onEndEditing={(e) => onChange(e.nativeEvent.text.trim().toLowerCase())}
       placeholder={placeholder}
-      placeholderTextColor={colors.muted}
+      placeholderTextColor={colors.inkSoft}
       autoCapitalize="none"
       autoCorrect={false}
     />
@@ -56,7 +65,7 @@ function LinkRow({ label, detail, onPress }: { label: string; detail?: string; o
     <Pressable onPress={onPress} style={({ pressed }) => [styles.link, pressed && { opacity: 0.6 }]} accessibilityRole="button">
       <Text style={styles.linkText}>{label}</Text>
       {detail ? <Muted>{detail}</Muted> : null}
-      <Icon name="chevron" size={16} color={colors.muted} />
+      <Icon name="chevron" size={14} color={colors.inkSoft} />
     </Pressable>
   );
 }
@@ -74,7 +83,7 @@ function ApiKeyField() {
         value={draft}
         onChangeText={setDraft}
         placeholder={saved ? 'API key saved · paste to replace' : 'Paste your Anthropic API key'}
-        placeholderTextColor={colors.muted}
+        placeholderTextColor={colors.inkSoft}
         secureTextEntry
         autoCapitalize="none"
         autoCorrect={false}
@@ -149,17 +158,18 @@ export default function SettingsScreen() {
     <View style={styles.screen}>
       <ScreenHeader title="Settings" />
       <ScrollView contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + space.xl }]} keyboardShouldPersistTaps="handled">
-        <Item title="Wake button / phrase" hint="Starts a request. Headphone presses use the play/pause button on AirPods or wired earphones.">
+        <Group>During a ride</Group>
+        <Item icon="tap" tint={pastel.lavender} title="Wake button / phrase" hint="Starts a request. Headphone presses use the play/pause button on AirPods or wired earphones.">
           <Choice value={s.wakeButton} options={GESTURES} onChange={(v) => updateSettings({ wakeButton: v })} />
           <Phrase value={s.wakePhrase} onChange={(v) => updateSettings({ wakePhrase: v || 'hey ride' })} placeholder="hey ride" />
         </Item>
 
-        <Item title="Mute button / phrase" hint="Turns the microphone off until you press the button again or tap the screen.">
+        <Item icon="micOff" tint={pastel.rose} title="Mute button / phrase" hint="Turns the microphone off until you press the button again or tap the screen.">
           <Choice value={s.muteButton} options={GESTURES} onChange={(v) => updateSettings({ muteButton: v })} />
           <Phrase value={s.mutePhrase} onChange={(v) => updateSettings({ mutePhrase: v || 'stop listening' })} placeholder="stop listening" />
         </Item>
 
-        <Item title="Listening" hint="With 'After wake' the agent ignores what you say until you wake it; everything is still transcribed.">
+        <Item icon="ear" tint={pastel.sky} title="Listening" hint="With 'After wake' the agent ignores what you say until you wake it; everything is still transcribed.">
           <Choice
             value={s.listenMode}
             options={[
@@ -171,6 +181,8 @@ export default function SettingsScreen() {
         </Item>
 
         <Item
+          icon="shield"
+          tint={pastel.sage}
           title="Safety level"
           hint="Watches the phone and AirPods for sudden movement (hard braking, swerving, a fall). The agent stops talking and waits until you say the resume phrase or press the wake button."
         >
@@ -186,7 +198,7 @@ export default function SettingsScreen() {
           <Phrase value={s.resumePhrase} onChange={(v) => updateSettings({ resumePhrase: v || 'continue' })} placeholder="continue" />
         </Item>
 
-        <Item title="How chatty" hint="How much the agent talks back during the ride.">
+        <Item icon="chat" tint={pastel.peach} title="How chatty" hint="How much the agent talks back during the ride.">
           <Choice
             value={s.chattiness}
             options={[
@@ -198,7 +210,8 @@ export default function SettingsScreen() {
           />
         </Item>
 
-        <Item title="Agent" hint="Default: on-device. Claude needs signal but understands much more.">
+        <Group>Agent and voice</Group>
+        <Item icon="sparkle" tint={pastel.lavender} title="Agent" hint="Default: on-device. Claude needs signal but understands much more.">
           <Choice
             value={s.agentProvider}
             options={[
@@ -221,7 +234,7 @@ export default function SettingsScreen() {
           )}
         </Item>
 
-        <Item title="Voice model">
+        <Item icon="waveform" tint={pastel.butter} title="Voice model">
           <LinkRow
             label={modelById(s.sttModelId)?.label ?? s.sttModelId}
             detail={ready(s.sttModelId)}
@@ -230,18 +243,19 @@ export default function SettingsScreen() {
           <VoicePicker />
         </Item>
 
-        <Item title="Add-ons">
+        <Group>More</Group>
+        <Item icon="puzzle" tint={pastel.peach} title="Add-ons">
           <View style={styles.addon}>
             <Text style={styles.linkText}>Strava</Text>
             <Muted>Coming soon. For now, export a ride’s GPX from its map and upload it.</Muted>
           </View>
         </Item>
 
-        <Item title="Turn on location tracking" hint="Records your route and pins notes to where you said them.">
-          <Switch value={s.locationTracking} onValueChange={(v) => updateSettings({ locationTracking: v })} />
+        <Item icon="location" tint={pastel.sky} title="Location tracking" hint="Records your route and pins notes to where you said them.">
+          <Switch value={s.locationTracking} onValueChange={(v) => updateSettings({ locationTracking: v })} trackColor={{ true: '#9CCB9F', false: colors.line }} />
         </Item>
 
-        <Item title="Saved locations">
+        <Item icon="place" tint={pastel.sage} title="Saved locations">
           <LinkRow label="Manage places" detail={`${places.length} saved`} onPress={() => router.push('/settings/places')} />
         </Item>
       </ScrollView>
@@ -251,12 +265,23 @@ export default function SettingsScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
-  body: { paddingHorizontal: space.md },
-  item: { paddingVertical: space.md, borderBottomWidth: 1, borderBottomColor: colors.faint, gap: space.sm },
-  itemTitle: { fontSize: 19, fontWeight: '600' },
-  hint: { fontSize: 13 },
-  input: { borderWidth: 1.5, borderColor: colors.ink, borderRadius: 10, paddingHorizontal: space.md, paddingVertical: 10, fontSize: 16 },
+  body: { paddingHorizontal: space.md, gap: space.sm + 4 },
+  group: { marginTop: space.md, fontFamily: fonts.title, fontSize: 21, color: colors.ink },
+  item: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.line,
+    padding: space.md,
+    gap: space.sm + 2,
+    ...shadow,
+  },
+  itemHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm + 4 },
+  tile: { width: 36, height: 36, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
+  itemTitle: { flex: 1, fontSize: 17, fontWeight: '600', color: colors.ink },
+  hint: { fontSize: 13, lineHeight: 19 },
+  input: { backgroundColor: colors.sunken, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: 12, fontSize: 16, color: colors.ink },
   link: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.sm },
-  linkText: { flex: 1, fontSize: 16, fontWeight: '500' },
+  linkText: { flex: 1, fontSize: 16, fontWeight: '500', color: colors.ink },
   addon: { gap: 2 },
 });

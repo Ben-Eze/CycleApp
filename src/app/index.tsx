@@ -8,7 +8,7 @@ import { Icon } from '@/components/Icon';
 import { confirm } from '@/lib/dialog';
 import { Tray } from '@/components/Tray';
 import { endRide, startRide, toggleMute, useSession, wake, type Phase } from '@/ride/session';
-import { blob, colors, space } from '@/theme';
+import { blob, colors, fonts, pastel, radius, shadow, space } from '@/theme';
 
 const BLOB: Record<Phase, { color: string; label: string }> = {
   idle: { color: blob.idle, label: 'Tap to start ride' },
@@ -41,7 +41,7 @@ export default function Home() {
   const [trayOpen, setTrayOpen] = useState(false);
   const riding = session.phase !== 'idle';
   const elapsed = useElapsed(session.ride?.startedAt ?? null);
-  const blob = BLOB[session.phase];
+  const look = BLOB[session.phase];
 
   function onPress() {
     if (!riding) startRide();
@@ -71,26 +71,36 @@ export default function Home() {
 
       <View style={styles.center}>
         <Blob
-          label={blob.label}
+          label={look.label}
           sublabel={riding ? 'Hold to end ride' : undefined}
-          color={blob.color}
+          color={look.color}
           pulsing={session.phase === 'listening' || session.phase === 'awake'}
           onPress={onPress}
           onLongPress={confirmEnd}
-          accessibilityLabel={riding ? `${blob.label}. Double tap to talk, hold to end the ride.` : 'Start ride'}
+          accessibilityLabel={riding ? `${look.label}. Double tap to talk, hold to end the ride.` : 'Start ride'}
         />
         <View style={styles.live}>
           {session.status ? <Text style={styles.status}>{session.status}</Text> : null}
-          {session.heard ? <Text style={styles.heard}>“{session.heard}”</Text> : null}
-          {session.said ? <Text style={styles.said}>🔊 {session.said}</Text> : null}
+          {session.heard ? (
+            <View style={[styles.bubble, { backgroundColor: pastel.lavender }]}>
+              <Text style={styles.heard}>“{session.heard}”</Text>
+            </View>
+          ) : null}
+          {session.said ? (
+            <View style={[styles.bubble, styles.saidBubble]}>
+              <Icon name="speaker" size={16} color={colors.ink} />
+              <Text style={styles.said}>{session.said}</Text>
+            </View>
+          ) : null}
         </View>
         {riding ? (
-          <Pressable onPress={toggleMute} style={styles.mute} accessibilityRole="button" hitSlop={8}>
-            <Icon
-              name={session.phase === 'muted' ? 'micOff' : 'mic'}
-              size={22}
-              color={session.phase === 'muted' ? colors.danger : colors.ink}
-            />
+          <Pressable
+            onPress={toggleMute}
+            style={({ pressed }) => [styles.mute, session.phase === 'muted' && { backgroundColor: pastel.rose }, pressed && { opacity: 0.75 }]}
+            accessibilityRole="button"
+            hitSlop={8}
+          >
+            <Icon name={session.phase === 'muted' ? 'micOff' : 'mic'} size={20} color={colors.ink} />
             <Text style={styles.muteText}>{session.phase === 'muted' ? 'Unmute' : 'Mute'}</Text>
           </Pressable>
         ) : null}
@@ -114,17 +124,29 @@ export default function Home() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
-  top: { alignItems: 'center', minHeight: 64, paddingTop: space.md },
-  timer: { fontSize: 32, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  title: { color: colors.muted, fontSize: 15 },
+  top: { alignItems: 'center', minHeight: 72, paddingTop: space.md },
+  timer: { fontFamily: fonts.title, fontSize: 40, color: colors.ink, fontVariant: ['tabular-nums'] },
+  title: { color: colors.inkSoft, fontSize: 15, marginTop: 2 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.lg },
-  live: { minHeight: 96, marginTop: space.md, alignItems: 'center', gap: space.xs },
-  status: { color: colors.muted, fontSize: 15 },
-  heard: { fontSize: 17, fontStyle: 'italic', textAlign: 'center' },
-  said: { fontSize: 16, textAlign: 'center' },
-  mute: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.sm },
-  muteText: { fontSize: 16, fontWeight: '600' },
+  live: { minHeight: 110, marginTop: space.lg, alignItems: 'center', gap: space.sm, alignSelf: 'stretch' },
+  status: { color: colors.inkSoft, fontSize: 15, textAlign: 'center' },
+  bubble: { maxWidth: '100%', paddingVertical: 10, paddingHorizontal: 16, borderRadius: radius.md },
+  saidBubble: { flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: pastel.peach },
+  heard: { fontSize: 16, fontStyle: 'italic', color: colors.ink, textAlign: 'center' },
+  said: { fontSize: 16, color: colors.ink, flexShrink: 1 },
+  mute: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    marginTop: space.sm,
+    paddingVertical: 10,
+    paddingHorizontal: 18,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface,
+    ...shadow,
+  },
+  muteText: { fontSize: 15, fontWeight: '600', color: colors.ink },
   handle: { alignItems: 'center', paddingVertical: space.md },
-  handlePill: { borderWidth: 2, borderColor: colors.ink, borderRadius: 20, paddingHorizontal: 18, paddingVertical: 2 },
-  handleDots: { fontSize: 16, fontWeight: '900', letterSpacing: 2 },
+  handlePill: { borderRadius: radius.pill, paddingHorizontal: 20, paddingVertical: 6, backgroundColor: pastel.lavender },
+  handleDots: { fontSize: 14, fontWeight: '900', letterSpacing: 3, color: colors.ink },
 });

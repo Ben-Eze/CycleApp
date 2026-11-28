@@ -7,7 +7,7 @@ import { Button, Muted, SectionTitle } from '@/components/ui';
 import { MODELS, type ModelInfo } from '@/models/catalog';
 import { deleteModel, downloadModel, useModelStatus } from '@/models/files';
 import { updateSettings, useSettings } from '@/storage/settings';
-import { colors, space } from '@/theme';
+import { colors, pastel, radius, shadow, space } from '@/theme';
 
 function ModelRow({ model, selected, onSelect }: { model: ModelInfo; selected: boolean; onSelect: () => void }) {
   const status = useModelStatus()[model.id];
@@ -70,8 +70,17 @@ export default function ModelsScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   body: { paddingHorizontal: space.md },
-  row: { borderWidth: 1.5, borderColor: colors.faint, borderRadius: 12, padding: space.md, marginTop: space.sm, gap: space.xs },
-  selected: { borderColor: colors.ink },
-  label: { fontSize: 16, fontWeight: '600' },
+  row: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: radius.lg,
+    padding: space.md,
+    marginTop: space.sm + 4,
+    gap: space.xs,
+    ...shadow,
+  },
+  selected: { backgroundColor: pastel.lavender, borderColor: 'transparent' },
+  label: { fontSize: 16, fontWeight: '600', color: colors.ink },
   actions: { flexDirection: 'row', gap: space.sm, marginTop: space.xs },
 });
