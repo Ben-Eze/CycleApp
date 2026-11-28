@@ -11,7 +11,7 @@ import { confirm, notify } from '@/lib/dialog';
 import { startRide, useSession } from '@/ride/session';
 import { addPlanFile, clearPlan, isPdf, isTextFile, planIsEmpty, removePlanFile, setPlanText, usePlan } from '@/storage/plan';
 import { useSettings } from '@/storage/settings';
-import { blob, colors, pastel, pastelCycle, radius, shadow, space } from '@/theme';
+import { colors, pastel, pastelCycle, radius, shadow, space } from '@/theme';
 
 // Prepare context for a ride (an agenda, a reading, questions to think through), then start the ride with it.
 export default function PlanRide() {
@@ -49,15 +49,14 @@ export default function PlanRide() {
   return (
     <KeyboardAvoidingView style={styles.screen} behavior="padding">
       <ScreenHeader
-        title="Plan ride"
+        title="New ride"
         right={planIsEmpty(plan) ? null : <PillButton label="Clear all" tint={pastel.rose} onPress={confirmClearAll} />}
       />
       <ScrollView contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + space.xl }]} keyboardShouldPersistTaps="handled">
-        <Muted>Add what you want to think about. The agent can use it during the ride.</Muted>
+        <Muted>Start straight away, or first add what you want to think about. The agent can use it during the ride.</Muted>
         <View style={styles.blob}>
           <Blob
             size={200}
-            color={blob.idle}
             label={planIsEmpty(plan) ? 'Start ride' : 'Start ride with plan'}
             onPress={start}
             accessibilityLabel="Start a ride with this plan"

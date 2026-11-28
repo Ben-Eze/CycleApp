@@ -35,17 +35,10 @@ export const pastel = {
 // Cycles through pastels for things that just need to be told apart (rides, files).
 export const pastelCycle = [pastel.lavender, pastel.peach, pastel.sage, pastel.sky, pastel.butter, pastel.rose];
 
-// The ride blob: lavender before a ride, peach once riding. Its label is dark with a light-orange outline.
+// The ride blob: the same soft orange in every state; its label says what is happening.
 export const blob = {
-  idle: '#DCD0F6', // lavender
-  loading: '#E6E2DA',
-  listening: '#F7C9A6', // peach
-  awake: '#F3AE80', // a warmer peach while it waits for your request
-  thinking: '#D5C9F3',
-  muted: '#E2DED6',
-  safety: '#F2B7B2',
-  edge: 'rgba(34, 32, 29, 0.12)', // soft outline instead of a black stroke
-  labelOutline: '#FCE6D3', // light orange
+  fill: '#F6B98A',
+  edge: 'rgba(34, 32, 29, 0.10)', // soft outline instead of a black stroke
   font: 'Fredoka_600SemiBold',
   fontLight: 'Fredoka_500Medium',
 };

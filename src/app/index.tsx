@@ -1,24 +1,25 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Blob } from '@/components/Blob';
 import { Icon } from '@/components/Icon';
+import { MENU_BAR_HEIGHT, MenuSheet } from '@/components/MenuSheet';
 import { confirm } from '@/lib/dialog';
-import { Tray } from '@/components/Tray';
 import { endRide, startRide, toggleMute, useSession, wake, type Phase } from '@/ride/session';
-import { blob, colors, fonts, pastel, radius, shadow, space } from '@/theme';
+import { colors, fonts, pastel, radius, shadow, space } from '@/theme';
 
-const BLOB: Record<Phase, { color: string; label: string }> = {
-  idle: { color: blob.idle, label: 'Tap to start ride' },
-  loading: { color: blob.loading, label: 'Starting…' },
-  listening: { color: blob.listening, label: 'Tap or use wake button' },
-  awake: { color: blob.awake, label: 'Listening…' },
-  thinking: { color: blob.thinking, label: 'Thinking…' },
-  speaking: { color: blob.thinking, label: 'Speaking' },
-  muted: { color: blob.muted, label: 'Muted' },
-  safety: { color: blob.safety, label: 'Paused' },
+// The blob stays the same orange; its label says what is happening.
+const LABEL: Record<Phase, string> = {
+  idle: 'Tap to start ride',
+  loading: 'Starting…',
+  listening: 'Tap or use wake button',
+  awake: 'Listening…',
+  thinking: 'Thinking…',
+  speaking: 'Speaking',
+  muted: 'Muted',
+  safety: 'Paused',
 };
 
 function useElapsed(since: number | null) {
@@ -38,10 +39,10 @@ function useElapsed(since: number | null) {
 
 export default function Home() {
   const session = useSession();
-  const [trayOpen, setTrayOpen] = useState(false);
+  const insets = useSafeAreaInsets();
   const riding = session.phase !== 'idle';
   const elapsed = useElapsed(session.ride?.startedAt ?? null);
-  const look = BLOB[session.phase];
+  const label = LABEL[session.phase];
 
   function onPress() {
     if (!riding) startRide();
@@ -57,7 +58,7 @@ export default function Home() {
   }
 
   return (
-    <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
+    <SafeAreaView style={[styles.screen, { paddingBottom: MENU_BAR_HEIGHT + insets.bottom }]} edges={['top']}>
       <View style={styles.top}>
         {riding ? (
           <>
@@ -71,13 +72,12 @@ export default function Home() {
 
       <View style={styles.center}>
         <Blob
-          label={look.label}
+          label={label}
           sublabel={riding ? 'Hold to end ride' : undefined}
-          color={look.color}
           pulsing={session.phase === 'listening' || session.phase === 'awake'}
           onPress={onPress}
           onLongPress={confirmEnd}
-          accessibilityLabel={riding ? `${look.label}. Double tap to talk, hold to end the ride.` : 'Start ride'}
+          accessibilityLabel={riding ? `${label}. Double tap to talk, hold to end the ride.` : 'Start ride'}
         />
         <View style={styles.live}>
           {session.status ? <Text style={styles.status}>{session.status}</Text> : null}
@@ -106,18 +106,7 @@ export default function Home() {
         ) : null}
       </View>
 
-      {trayOpen ? <Tray /> : null}
-      <Pressable
-        onPress={() => setTrayOpen((o) => !o)}
-        style={styles.handle}
-        accessibilityRole="button"
-        accessibilityLabel={trayOpen ? 'Hide menu' : 'Show menu'}
-        hitSlop={16}
-      >
-        <View style={styles.handlePill}>
-          <Text style={styles.handleDots}>• • •</Text>
-        </View>
-      </Pressable>
+      <MenuSheet />
     </SafeAreaView>
   );
 }
@@ -146,7 +135,4 @@ const styles = StyleSheet.create({
     ...shadow,
   },
   muteText: { fontSize: 15, fontWeight: '600', color: colors.ink },
-  handle: { alignItems: 'center', paddingVertical: space.md },
-  handlePill: { borderRadius: radius.pill, paddingHorizontal: 20, paddingVertical: 6, backgroundColor: pastel.lavender },
-  handleDots: { fontSize: 14, fontWeight: '900', letterSpacing: 3, color: colors.ink },
 });
