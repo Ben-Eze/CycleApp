@@ -38,8 +38,8 @@ export function Wheel({ size = 260, label, sublabel, spinning, onPress, onLongPr
   const tyreR = size * 0.43;
   const tyreWidth = size * 0.075;
   const rimR = tyreR - tyreWidth / 2;
-  const hubR = size * 0.05;
-  const spokes = useMemo(() => spokesPath(c, hubR * 0.8, rimR - 1), [c, hubR, rimR]);
+  const hubR = size * 0.3; // wide enough for the label to sit inside it
+  const spokes = useMemo(() => spokesPath(c, hubR, rimR - 1), [c, hubR, rimR]);
 
   const [scale] = useState(() => new Animated.Value(1));
   const [spin] = useState(() => new Animated.Value(0));
@@ -88,8 +88,7 @@ export function Wheel({ size = 260, label, sublabel, spinning, onPress, onLongPr
             <Path d={spokes} stroke={wheel.spoke} strokeWidth={1.4} strokeLinecap="round" />
             <Circle cx={c} cy={c} r={tyreR} fill="none" stroke={wheel.tyre} strokeWidth={tyreWidth} />
             <Circle cx={c} cy={c} r={rimR} fill="none" stroke={wheel.rim} strokeWidth={1.5} />
-            <Circle cx={c} cy={c} r={hubR} fill={wheel.hub} />
-            <Circle cx={c} cy={c} r={hubR * 0.4} fill={wheel.tyre} />
+            <Circle cx={c} cy={c} r={hubR} fill={wheel.hub} stroke={wheel.tyre} strokeWidth={1.5} />
           </Svg>
         </Animated.View>
       </Animated.View>
@@ -105,6 +104,6 @@ const styles = StyleSheet.create({
   // A soft glow under the wheel.
   lift: { borderRadius: 999, shadowColor: '#7A4A26', shadowOpacity: 0.16, shadowRadius: 24, shadowOffset: { width: 0, height: 10 } },
   labels: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', paddingHorizontal: '22%' },
-  label: { fontFamily: wheel.font, color: colors.ink, textAlign: 'center', letterSpacing: 0.5, marginTop: '18%' },
+  label: { fontFamily: wheel.font, color: colors.ink, textAlign: 'center', letterSpacing: 0.5 },
   sublabel: { marginTop: 4, fontFamily: wheel.fontLight, fontSize: 14, color: colors.ink, textAlign: 'center' },
 });
