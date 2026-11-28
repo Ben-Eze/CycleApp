@@ -1,7 +1,8 @@
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { notify } from '@/lib/dialog';
 import { Button, Muted, SectionTitle } from '@/components/ui';
 import { MODELS, type ModelInfo } from '@/models/catalog';
 import { deleteModel, downloadModel, useModelStatus } from '@/models/files';
@@ -17,7 +18,7 @@ function ModelRow({ model, selected, onSelect }: { model: ModelInfo; selected: b
     try {
       await downloadModel(model);
     } catch (e) {
-      Alert.alert('Download failed', String(e));
+      notify('Download failed', e instanceof Error ? e.message : String(e));
     }
   }
 

@@ -1,6 +1,5 @@
-import { Directory, File } from 'expo-file-system';
-
-import { dataDir, readJson, slugify, writeJson, writeText } from '@/lib/fs';
+import { listFiles, readJson, remove, uriOf, writeJson, writeText } from '@/lib/fs';
+import { slugify } from '@/lib/ids';
 import { createStore, useStore } from '@/lib/store';
 import type { Plan } from './plan';
 
@@ -38,12 +37,11 @@ export type Ride = {
 // Lightweight entry for the Notes list, so the list never has to open every ride file.
 export type RideSummary = { id: string; title: string; startedAt: number; endedAt: number | null; noteCount: number };
 
-const ridesDir = () => dataDir('rides');
-const rideDir = (id: string) => dataDir('rides', id);
-const rideFile = (id: string) => new File(rideDir(id), 'ride.json');
-const indexFile = () => new File(dataDir(), 'rides-index.json');
+const rideDir = (id: string) => `rides/${id}`;
+const rideFile = (id: string) => `${rideDir(id)}/ride.json`;
+const INDEX = 'rides-index.json';
 
-export const ridesIndexStore = createStore<RideSummary[]>(readJson(indexFile(), []));
+export const ridesIndexStore = createStore<RideSummary[]>(readJson(INDEX, []));
 export const useRidesIndex = () => useStore(ridesIndexStore);
 
 const summarize = (r: Ride): RideSummary => ({
@@ -88,15 +86,14 @@ export function saveRide(ride: Ride): void {
   const others = ridesIndexStore.get().filter((r) => r.id !== ride.id);
   const index = [summarize(ride), ...others].sort((a, b) => b.startedAt - a.startedAt);
   ridesIndexStore.set(index);
-  writeJson(indexFile(), index);
+  writeJson(INDEX, index);
 }
 
 export function deleteRide(id: string): void {
-  const dir = new Directory(ridesDir(), id);
-  if (dir.exists) dir.delete();
+  remove(rideDir(id));
   const index = ridesIndexStore.get().filter((r) => r.id !== id);
   ridesIndexStore.set(index);
-  writeJson(indexFile(), index);
+  writeJson(INDEX, index);
 }
 
 // ---- Markdown files (what the rider shares) ----
@@ -106,20 +103,19 @@ export function noteMarkdown(note: Note): string {
   return `# ${note.name}\n\n${body}\n`;
 }
 
-const notesDir = (id: string) => dataDir('rides', id, 'files');
+const notesDir = (id: string) => `${rideDir(id)}/files`;
+const noteFileName = (note: Note) => `${slugify(note.name)}.md`;
 
-export function noteFile(rideId: string, note: Note): File {
-  return new File(notesDir(rideId), `${slugify(note.name)}.md`);
-}
+export const noteUri = (rideId: string, note: Note) => uriOf(`${notesDir(rideId)}/${noteFileName(note)}`);
 
 // Rewrites the ride's .md files from its notes; removes files of notes that were renamed or deleted.
 function writeNoteFiles(ride: Ride) {
   const dir = notesDir(ride.id);
-  const wanted = new Set(ride.notes.map((n) => noteFile(ride.id, n).name));
-  for (const entry of dir.list()) {
-    if (entry instanceof File && !wanted.has(entry.name)) entry.delete();
+  const wanted = new Set(ride.notes.map(noteFileName));
+  for (const name of listFiles(dir)) {
+    if (!wanted.has(name)) remove(`${dir}/${name}`);
   }
-  for (const note of ride.notes) writeText(noteFile(ride.id, note), noteMarkdown(note));
+  for (const note of ride.notes) writeText(`${dir}/${noteFileName(note)}`, noteMarkdown(note));
 }
 
 const clock = (ms: number) => new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -136,17 +132,17 @@ export function transcriptText(ride: Ride): string {
 }
 
 // One markdown file with every note and the transcript: what "Share all" sends.
-export function rideBundleFile(ride: Ride): File {
+export function rideBundleUri(ride: Ride): string {
   const date = new Date(ride.startedAt).toLocaleString('en-GB');
   const parts = [`# ${ride.title}`, `_${date}_`, ...ride.notes.map((n) => noteMarkdown(n).replace(/^# /, '## '))];
   if (ride.transcript.length) parts.push('## Transcript', '```', transcriptText(ride), '```');
-  const file = new File(rideDir(ride.id), `${slugify(ride.title)}.md`);
-  writeText(file, parts.join('\n\n') + '\n');
-  return file;
+  const path = `${rideDir(ride.id)}/${slugify(ride.title)}.md`;
+  writeText(path, parts.join('\n\n') + '\n');
+  return uriOf(path);
 }
 
 // GPX track, for uploading the route to Strava or any other ride tracker.
-export function rideGpxFile(ride: Ride): File | null {
+export function rideGpxUri(ride: Ride): string | null {
   if (ride.track.length < 2) return null;
   const pts = ride.track
     .map((p) => `      <trkpt lat="${p.latitude}" lon="${p.longitude}"><time>${new Date(p.t).toISOString()}</time></trkpt>`)
@@ -162,7 +158,7 @@ ${pts}
   </trk>
 </gpx>
 `;
-  const file = new File(rideDir(ride.id), `${slugify(ride.title)}.gpx`);
-  writeText(file, gpx);
-  return file;
+  const path = `${rideDir(ride.id)}/${slugify(ride.title)}.gpx`;
+  writeText(path, gpx);
+  return uriOf(path);
 }

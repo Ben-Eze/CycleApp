@@ -1,4 +1,4 @@
-import { newId } from '@/lib/fs';
+import { newId } from '@/lib/ids';
 import { currentRide, updateRide } from '@/ride/live';
 import type { Note, PinKind } from '@/storage/rides';
 

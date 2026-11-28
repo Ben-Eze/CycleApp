@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
-import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { confirm } from '@/lib/dialog';
 import { Muted } from '@/components/ui';
 import { deleteRide, useRidesIndex, type RideSummary } from '@/storage/rides';
 import { colors, space } from '@/theme';
@@ -15,11 +16,10 @@ function duration(r: RideSummary) {
 export default function NotesList() {
   const rides = useRidesIndex();
 
-  function confirmDelete(r: RideSummary) {
-    Alert.alert(`Delete “${r.title}”?`, 'Its notes, transcript and route will be removed from this phone.', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: () => deleteRide(r.id) },
-    ]);
+  async function confirmDelete(r: RideSummary) {
+    if (await confirm(`Delete “${r.title}”?`, 'Its notes, transcript and route will be removed from this phone.', 'Delete', true)) {
+      deleteRide(r.id);
+    }
   }
 
   return (

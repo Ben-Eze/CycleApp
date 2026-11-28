@@ -1,5 +1,4 @@
-import { File } from 'expo-file-system';
-
+import { readUriText } from '@/lib/fs';
 import { currentRide } from '@/ride/live';
 import { describePosition } from '@/storage/places';
 import { isTextFile, type Plan } from '@/storage/plan';
@@ -28,11 +27,8 @@ export function planText(plan: Plan | null): string {
   const parts = plan.text.trim() ? [plan.text.trim()] : [];
   for (const f of plan.files) {
     if (!isTextFile(f)) continue;
-    try {
-      parts.push(`--- ${f.name} ---\n${new File(f.uri).textSync().trim()}`);
-    } catch {
-      parts.push(`--- ${f.name} --- (could not be read)`);
-    }
+    const text = readUriText(f.uri);
+    parts.push(text === null ? `--- ${f.name} --- (could not be read)` : `--- ${f.name} ---\n${text.trim()}`);
   }
   return parts.join('\n\n');
 }

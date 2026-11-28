@@ -1,13 +1,13 @@
 import { router } from 'expo-router';
-import { SymbolView, type SFSymbol } from 'expo-symbols';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, space } from '@/theme';
+import { Icon, type IconName } from './Icon';
 
-const ITEMS: { label: string; icon: SFSymbol; href: '/notes' | '/plan' | '/settings' }[] = [
-  { label: 'Notes', icon: 'doc.text', href: '/notes' },
-  { label: 'Plan ride', icon: 'plus.square', href: '/plan' },
-  { label: 'Settings', icon: 'gearshape', href: '/settings' },
+const ITEMS: { label: string; icon: IconName; href: '/notes' | '/plan' | '/settings' }[] = [
+  { label: 'Notes', icon: 'notes', href: '/notes' },
+  { label: 'Plan ride', icon: 'plan', href: '/plan' },
+  { label: 'Settings', icon: 'settings', href: '/settings' },
 ];
 
 // The three buttons revealed by the "⋯" handle on the home screen.
@@ -24,7 +24,7 @@ export function Tray() {
         >
           <Text style={styles.label}>{item.label}</Text>
           <View style={styles.iconBox}>
-            <SymbolView name={item.icon} size={34} tintColor={colors.ink} />
+            <Icon name={item.icon} size={34} color={colors.ink} />
           </View>
         </Pressable>
       ))}

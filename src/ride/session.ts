@@ -308,7 +308,7 @@ async function loadVoice(r: Runtime): Promise<string[]> {
 export async function startRide({ withPlan = false } = {}): Promise<void> {
   if (rt || currentRide()) return;
   const plan = planStore.get();
-  const ride = createRide(withPlan && !planIsEmpty(plan) ? structuredClone(plan) : null);
+  const ride = createRide(withPlan && !planIsEmpty(plan) ? (JSON.parse(JSON.stringify(plan)) as typeof plan) : null);
   saveRide(ride);
   const r: Runtime = {
     input: null,

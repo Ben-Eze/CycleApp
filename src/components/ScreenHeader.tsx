@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, space } from '@/theme';
+import { Icon } from './Icon';
 
 // Back arrow + title bar, as drawn at the top of every sub-screen in the sketches.
 export function ScreenHeader({ title, right }: { title?: string; right?: ReactNode }) {
@@ -18,7 +18,7 @@ export function ScreenHeader({ title, right }: { title?: string; right?: ReactNo
         accessibilityLabel="Back"
         style={styles.back}
       >
-        <SymbolView name="arrow.left" size={26} tintColor={colors.ink} weight="semibold" />
+        <Icon name="back" size={26} color={colors.ink} />
       </Pressable>
       <Text style={styles.title} numberOfLines={1}>
         {title ?? ''}

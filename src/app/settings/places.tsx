@@ -1,9 +1,10 @@
 import * as Location from 'expo-location';
 import { useState } from 'react';
-import { Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { SymbolView } from 'expo-symbols';
+import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { Icon } from '@/components/Icon';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { notify } from '@/lib/dialog';
 import { Button, Muted } from '@/components/ui';
 import { addPlace, removePlace, usePlaces } from '@/storage/places';
 import { colors, space } from '@/theme';
@@ -24,7 +25,7 @@ export default function PlacesScreen() {
       addPlace({ name: name.trim(), latitude: pos.coords.latitude, longitude: pos.coords.longitude });
       setName('');
     } catch (e) {
-      Alert.alert('Could not add place', String(e instanceof Error ? e.message : e));
+      notify('Could not add place', String(e instanceof Error ? e.message : e));
     } finally {
       setBusy(false);
     }
@@ -39,7 +40,7 @@ export default function PlacesScreen() {
       setName('');
       setAddress('');
     } catch (e) {
-      Alert.alert('Could not add place', String(e instanceof Error ? e.message : e));
+      notify('Could not add place', String(e instanceof Error ? e.message : e));
     } finally {
       setBusy(false);
     }
@@ -63,10 +64,10 @@ export default function PlacesScreen() {
         }
         renderItem={({ item }) => (
           <View style={styles.row}>
-            <SymbolView name="tree.fill" size={20} tintColor={colors.riding} />
+            <Icon name="place" size={20} color={colors.riding} />
             <Text style={styles.name}>{item.name}</Text>
             <Pressable onPress={() => removePlace(item.id)} hitSlop={10} accessibilityLabel={`Remove ${item.name}`}>
-              <SymbolView name="trash" size={18} tintColor={colors.muted} />
+              <Icon name="trash" size={18} color={colors.muted} />
             </Pressable>
           </View>
         )}

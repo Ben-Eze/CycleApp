@@ -1,6 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk';
-import { File } from 'expo-file-system';
 
+import { readUriBase64 } from '@/lib/fs';
 import { currentRide } from '@/ride/live';
 import { isPdf, type Plan } from '@/storage/plan';
 import type { Chattiness } from '@/storage/settings';
@@ -87,15 +87,8 @@ function planContent(plan: Plan | null): Anthropic.Beta.BetaContentBlockParam[] 
   const blocks: Anthropic.Beta.BetaContentBlockParam[] = [];
   if (plan) {
     for (const f of plan.files.filter(isPdf)) {
-      try {
-        blocks.push({
-          type: 'document',
-          title: f.name,
-          source: { type: 'base64', media_type: 'application/pdf', data: new File(f.uri).base64Sync() },
-        });
-      } catch {
-        // unreadable file: skip it
-      }
+      const data = readUriBase64(f.uri); // null if unreadable: skipped
+      if (data) blocks.push({ type: 'document', title: f.name, source: { type: 'base64', media_type: 'application/pdf', data } });
     }
   }
   const text = planText(plan);

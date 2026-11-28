@@ -1,7 +1,4 @@
-import * as SecureStore from 'expo-secure-store';
-import { File } from 'expo-file-system';
-
-import { dataDir, readJson, writeJson } from '@/lib/fs';
+import { readJson, writeJson } from '@/lib/fs';
 import { createStore, useStore } from '@/lib/store';
 
 // Headphone remote gestures: one, two or three presses of the play/pause button (AirPods stem, EarPods).
@@ -61,19 +58,15 @@ export const CLAUDE_MODELS = [
   { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5' },
 ];
 
-const file = () => new File(dataDir(), 'settings.json');
+const FILE = 'settings.json';
 
-export const settingsStore = createStore<Settings>({ ...DEFAULT_SETTINGS, ...readJson(file(), {}) });
+export const settingsStore = createStore<Settings>({ ...DEFAULT_SETTINGS, ...readJson(FILE, {}) });
 
 export function updateSettings(patch: Partial<Settings>): void {
   settingsStore.set((prev) => ({ ...prev, ...patch }));
-  writeJson(file(), settingsStore.get());
+  writeJson(FILE, settingsStore.get());
 }
 
 export const useSettings = () => useStore(settingsStore);
 
-// The Claude API key never goes in settings.json; it lives in the iOS keychain.
-const API_KEY = 'anthropic-api-key';
-export const getApiKey = () => SecureStore.getItemAsync(API_KEY);
-export const setApiKey = (key: string) =>
-  key ? SecureStore.setItemAsync(API_KEY, key.trim()) : SecureStore.deleteItemAsync(API_KEY);
+export { getApiKey, setApiKey } from './secrets';
