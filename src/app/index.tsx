@@ -21,7 +21,7 @@ const BLOB: Record<Phase, { color?: string; label: string }> = {
 };
 
 function useElapsed(since: number | null) {
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (!since) return;
     const t = setInterval(() => setNow(Date.now()), 1000);

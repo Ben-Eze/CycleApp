@@ -1,0 +1,28 @@
+# Typecheck, lint and bundle on every push and pull request.
+name: Checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      # Native artifacts aren't needed to check the JavaScript.
+      - run: npm ci --ignore-scripts
+
+      - run: npx tsc --noEmit
+
+      - run: npx expo lint
+
+      - name: Bundle iOS JavaScript
+        run: npx expo export --platform ios --output-dir /tmp/export

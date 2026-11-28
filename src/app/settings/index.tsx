@@ -234,7 +234,7 @@ export default function SettingsScreen() {
         <Item title="Add-ons">
           <View style={styles.addon}>
             <Text style={styles.linkText}>Strava</Text>
-            <Muted>Coming soon. For now, export a ride's GPX from its map and upload it.</Muted>
+            <Muted>Coming soon. For now, export a ride’s GPX from its map and upload it.</Muted>
           </View>
         </Item>
 
