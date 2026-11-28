@@ -35,10 +35,13 @@ export const pastel = {
 // Cycles through pastels for things that just need to be told apart (rides, files).
 export const pastelCycle = [pastel.lavender, pastel.peach, pastel.sage, pastel.sky, pastel.butter, pastel.rose];
 
-// The ride blob: the same soft orange in every state; its label says what is happening.
-export const blob = {
-  fill: '#F6B98A',
-  edge: 'rgba(34, 32, 29, 0.10)', // soft outline instead of a black stroke
+// The ride wheel: the same soft orange in every state; its label says what is happening.
+export const wheel = {
+  tyre: '#F6B98A',
+  face: '#FDEDE0', // inside the rim, behind the spokes and label
+  rim: 'rgba(34, 32, 29, 0.35)',
+  spoke: 'rgba(34, 32, 29, 0.22)',
+  hub: '#22201D',
   font: 'Fredoka_600SemiBold',
   fontLight: 'Fredoka_500Medium',
 };

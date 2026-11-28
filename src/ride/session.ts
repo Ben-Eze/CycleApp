@@ -216,7 +216,7 @@ function onSegment(seg: SpeechSegment) {
 
 // ---- Public controls ----
 
-// Tap on the blob, or the wake button / phrase.
+// Tap on the wheel, or the wake button / phrase.
 export function wake(source: 'tap' | 'button' = 'tap') {
   if (!rt) return;
   if (rt.muted) return setMuted(false);

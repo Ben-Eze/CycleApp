@@ -6,10 +6,10 @@ runs either on the phone or with Claude.
 
 ## Using it
 
-- **Home:** tap the blob to start a ride. During the ride, tap it (or press the headphone wake
-  button, or say the wake phrase, default "hey ride") and say what you want. Hold the blob to end
+- **Home:** tap the wheel to start a ride; it spins while you ride. During the ride, tap it (or press the headphone wake
+  button, or say the wake phrase, default "hey ride") and say what you want. Hold the wheel to end
   the ride. Swipe up the bar at the bottom (or tap it) for **Notes**, **Start new ride** and **Settings**.
-- **Start new ride:** start straight away, or first add text and files (text, Markdown, PDF) before setting off, then tap the blob to
+- **Start new ride:** start straight away, or first add text and files (text, Markdown, PDF) before setting off, then tap the wheel to
   start a ride with them as the agent's context.
 - **Notes:** past rides. A ride shows the full transcript (copy button), the agent's `.md` files
   (share one or all), the route with pins, and a GPX export.

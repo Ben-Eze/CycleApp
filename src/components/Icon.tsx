@@ -17,6 +17,8 @@ const ICONS = {
   textFile: ['doc.plaintext', 'article'],
   remove: ['xmark.circle.fill', 'cancel'],
   chevron: ['chevron.right', 'chevron_right'],
+  chevronUp: ['chevron.up', 'keyboard_arrow_up'],
+  chevronDown: ['chevron.down', 'keyboard_arrow_down'],
   place: ['tree.fill', 'park'],
   trash: ['trash', 'delete'],
   edit: ['pencil', 'edit'],

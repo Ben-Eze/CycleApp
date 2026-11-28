@@ -7,7 +7,7 @@ import { StatusBar } from 'expo-status-bar';
 import '@/ride/location';
 
 export default function RootLayout() {
-  // Fredoka: the blob's rounded label. Fraunces: page and section titles.
+  // Fredoka: the wheel's rounded label. Fraunces: page and section titles.
   // The app renders straight away and switches to them once loaded.
   useFonts({ Fredoka_500Medium, Fredoka_600SemiBold, Fraunces_500Medium, Fraunces_600SemiBold });
 

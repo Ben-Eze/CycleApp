@@ -3,14 +3,14 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Blob } from '@/components/Blob';
+import { Wheel } from '@/components/Wheel';
 import { Icon } from '@/components/Icon';
 import { MENU_BAR_HEIGHT, MenuSheet } from '@/components/MenuSheet';
 import { confirm } from '@/lib/dialog';
 import { endRide, startRide, toggleMute, useSession, wake, type Phase } from '@/ride/session';
 import { colors, fonts, pastel, radius, shadow, space } from '@/theme';
 
-// The blob stays the same orange; its label says what is happening.
+// The wheel stays the same orange; its label says what is happening.
 const LABEL: Record<Phase, string> = {
   idle: 'Tap to start ride',
   loading: 'Starting…',
@@ -71,10 +71,10 @@ export default function Home() {
       </View>
 
       <View style={styles.center}>
-        <Blob
+        <Wheel
           label={label}
           sublabel={riding ? 'Hold to end ride' : undefined}
-          pulsing={session.phase === 'listening' || session.phase === 'awake'}
+          spinning={['listening', 'awake', 'thinking', 'speaking'].includes(session.phase)}
           onPress={onPress}
           onLongPress={confirmEnd}
           accessibilityLabel={riding ? `${label}. Double tap to talk, hold to end the ride.` : 'Start ride'}

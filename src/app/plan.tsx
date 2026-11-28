@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Blob } from '@/components/Blob';
+import { Wheel } from '@/components/Wheel';
 import { Icon } from '@/components/Icon';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Muted, PillButton, SectionTitle } from '@/components/ui';
@@ -54,8 +54,8 @@ export default function PlanRide() {
       />
       <ScrollView contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + space.xl }]} keyboardShouldPersistTaps="handled">
         <Muted>Start straight away, or first add what you want to think about. The agent can use it during the ride.</Muted>
-        <View style={styles.blob}>
-          <Blob
+        <View style={styles.wheel}>
+          <Wheel
             size={200}
             label={planIsEmpty(plan) ? 'Start ride' : 'Start ride with plan'}
             onPress={start}
@@ -120,7 +120,7 @@ export default function PlanRide() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   body: { paddingHorizontal: space.md },
-  blob: { alignItems: 'center', paddingVertical: space.lg },
+  wheel: { alignItems: 'center', paddingVertical: space.lg },
   drop: {
     alignItems: 'center',
     justifyContent: 'center',
