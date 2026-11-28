@@ -39,3 +39,16 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## This project
+
+CycleApp: hands-free voice notes while cycling. See `README.md` for the architecture.
+
+- Native modules (whisper.rn, llama.rn, the audio PCM stream, `modules/ride-controls`) only run in a
+  development or release build, never in Expo Go or on web.
+- `npm install` on Windows: use `npm install --ignore-scripts`. llama.rn's postinstall downloads its
+  iOS binaries with `tar`, which fails on Windows paths; the iOS CI build runs that step on macOS.
+- There is no local Mac. iOS builds come from `.github/workflows/ios-unsigned.yml` (unsigned .ipa,
+  sideloaded with Sideloadly).
+- Speech-to-text and LLM providers sit behind interfaces in `src/stt/` and `src/llm/`; add new
+  providers there rather than calling a model directly from screens or the ride session.
