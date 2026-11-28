@@ -14,6 +14,7 @@ import { createRide, saveRide } from '@/storage/rides';
 import { getApiKey, settingsStore } from '@/storage/settings';
 import { speak, stopSpeaking } from '@/tts/speaker';
 import { currentRide, flushRide, IDLE, logEntry, patchSession, sessionStore, type Phase } from './live';
+import { startSensors } from './sensors';
 
 export { currentRide, useSession, type Phase } from './live';
 
@@ -40,6 +41,7 @@ type Runtime = {
   // What a safety pause interrupted, to pick up again on resume.
   interrupted: { utterance?: string; reply?: string } | null;
   replies: { words: Set<string>; start: number; end: number }[];
+  sensors: { stop: () => Promise<void> } | null;
 };
 
 let rt: Runtime | null = null;
@@ -323,6 +325,7 @@ export async function startRide({ withPlan = false } = {}): Promise<void> {
     awakeUntil: 0,
     interrupted: null,
     replies: [],
+    sensors: null,
   };
   rt = r;
   sessionStore.set({ ...IDLE, phase: 'loading', ride, status: 'Starting…' });
@@ -333,17 +336,31 @@ export async function startRide({ withPlan = false } = {}): Promise<void> {
   } catch (e) {
     problems = [`voice failed to start (${e instanceof Error ? e.message : e})`];
   }
+  // Sensors start after the microphone: the headphone-button support plays into its audio session.
+  let notes: string[] = [];
+  if (rt === r) {
+    try {
+      const sensors = await startSensors(ride.title, { wake: () => wake('button'), toggleMute, safetyPause });
+      r.sensors = sensors;
+      notes = sensors.problems;
+    } catch (e) {
+      notes = [`sensors failed (${e instanceof Error ? e.message : e})`];
+    }
+  }
   if (rt !== r) {
-    // The ride ended while models were loading: free what was loaded.
+    // The ride ended while starting: free what was loaded.
+    await r.sensors?.stop().catch(() => {});
     await r.input?.release().catch(() => {});
     await r.llm?.release().catch(() => {});
     return;
   }
-  rt.loading = false;
-  rt.tick = setInterval(tick, TICK_MS);
-  if (problems.length) event(`started with problems: ${problems.join('; ')}`);
+
+  r.loading = false;
+  r.tick = setInterval(tick, TICK_MS);
+  if (problems.length || notes.length) event(`started with problems: ${[...problems, ...notes].join('; ')}`);
   const wakeHint = settings().listenMode === 'wake' ? ` Say "${settings().wakePhrase}" or tap to talk.` : '';
-  refresh({ status: problems.length ? `Recording only: ${problems.join('; ')}.` : `Ride started.${wakeHint}` });
+  const status = problems.length ? `Recording only: ${problems.join('; ')}.` : `Ride started.${wakeHint}`;
+  refresh({ status: notes.length ? `${status} Note: ${notes.join('; ')}.` : status });
   if (!problems.length) cue('Ride started.');
 }
 
@@ -356,6 +373,7 @@ export async function endRide(): Promise<string | null> {
   if (r.tick) clearInterval(r.tick);
   r.turn?.abort();
   stopSpeaking();
+  await r.sensors?.stop().catch(() => {});
   await r.input?.release().catch(() => {});
   await r.agent?.release().catch(() => {});
   ride.endedAt = Date.now();
