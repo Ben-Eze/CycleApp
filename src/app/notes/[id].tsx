@@ -8,8 +8,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { RideMap } from '@/components/RideMap';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { Muted, SectionTitle } from '@/components/ui';
+import { Button, Muted, SectionTitle } from '@/components/ui';
+import { runResearch } from '@/agent/after-ride';
 import { useSession } from '@/ride/session';
+import { useSettings } from '@/storage/settings';
 import { loadRide, noteFile, rideBundleFile, rideGpxFile, transcriptText, useRidesIndex, type Note } from '@/storage/rides';
 import { colors, space } from '@/theme';
 
@@ -32,6 +34,8 @@ export default function RideScreen() {
     [id, index, session.ride],
   );
   const [copied, setCopied] = useState(false);
+  const [researching, setResearching] = useState(false);
+  const settings = useSettings();
 
   if (!ride) {
     return (
@@ -57,7 +61,17 @@ export default function RideScreen() {
     if (gpx) share(gpx.uri, 'application/gpx+xml');
   }
 
-  const pending = ride.research.filter((r) => r.status === 'pending');
+  const pending = ride.research.filter((r) => r.status !== 'done');
+  const canResearch = !!ride.endedAt && pending.length > 0 && settings.agentProvider === 'claude' && !researching;
+
+  async function researchNow() {
+    setResearching(true);
+    try {
+      await runResearch(ride!.id, { retryFailed: true });
+    } finally {
+      setResearching(false);
+    }
+  }
 
   return (
     <View style={styles.screen}>
@@ -106,9 +120,16 @@ export default function RideScreen() {
           <Muted>The agent did not write any files on this ride.</Muted>
         )}
         {pending.length ? (
-          <Muted style={{ marginTop: space.sm }}>
-            Researching after the ride: {pending.map((r) => r.topic).join(', ')}
-          </Muted>
+          <View style={{ marginTop: space.md, gap: space.sm }}>
+            {pending.map((r) => (
+              <Muted key={r.at}>
+                {r.status === 'failed' ? '⚠ ' : '… '}Research: {r.topic}
+                {r.note ? ` (${r.note})` : ''}
+              </Muted>
+            ))}
+            {researching ? <Muted>Researching…</Muted> : null}
+            {canResearch ? <Button title="Research now" kind="secondary" onPress={researchNow} /> : null}
+          </View>
         ) : null}
 
         <SectionTitle
