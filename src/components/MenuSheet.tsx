@@ -12,7 +12,7 @@ const ITEMS: { label: string; icon: IconName; href: '/notes' | '/plan' | '/setti
   { label: 'Settings', icon: 'settings', href: '/settings' },
 ];
 
-// Height of the always-visible bar with the dots (above the home indicator), and of the menu it reveals.
+// Height of the always-visible bar with the arrow (above the home indicator), and of the menu it reveals.
 export const MENU_BAR_HEIGHT = 44;
 const PANEL_HEIGHT = 128;
 
@@ -46,7 +46,8 @@ export function MenuSheet() {
       },
       onPanResponderTerminate: () => settle(current < PANEL_HEIGHT / 2),
     });
-    return { y, pan, settle };
+    const itemsOpacity = y.interpolate({ inputRange: [0, PANEL_HEIGHT * 0.7, PANEL_HEIGHT], outputRange: [1, 0, 0] });
+    return { y, pan, settle, itemsOpacity };
   });
 
   function go(href: (typeof ITEMS)[number]['href']) {
@@ -69,9 +70,10 @@ export function MenuSheet() {
         accessibilityLabel={open ? 'Hide menu' : 'Show menu'}
         accessibilityState={{ expanded: open }}
       >
-        <Text style={styles.dots}>• • •</Text>
+        <Icon name={open ? 'chevronDown' : 'chevronUp'} size={18} color={colors.ink} />
       </Pressable>
-      <View style={styles.items}>
+      {/* Fades out as the bar goes down, so no icons show above the home indicator when it is closed. */}
+      <Animated.View style={[styles.items, { opacity: sheet.itemsOpacity }]} pointerEvents={open ? 'auto' : 'none'}>
         {ITEMS.map((item) => (
           <Pressable
             key={item.href}
@@ -86,7 +88,7 @@ export function MenuSheet() {
             <Text style={styles.label}>{item.label}</Text>
           </Pressable>
         ))}
-      </View>
+      </Animated.View>
     </Animated.View>
   );
 }
@@ -103,7 +105,6 @@ const styles = StyleSheet.create({
     ...shadow,
   },
   bar: { height: MENU_BAR_HEIGHT, alignItems: 'center', justifyContent: 'center' },
-  dots: { fontSize: 14, fontWeight: '900', letterSpacing: 3, color: colors.ink },
   items: { height: PANEL_HEIGHT, flexDirection: 'row', justifyContent: 'space-around', alignItems: 'flex-start', paddingHorizontal: space.sm },
   item: { alignItems: 'center', gap: 6, width: 104 },
   iconTile: {
