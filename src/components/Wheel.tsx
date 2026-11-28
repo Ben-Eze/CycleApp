@@ -4,19 +4,16 @@ import Svg, { Circle, Path } from 'react-native-svg';
 
 import { colors, wheel } from '@/theme';
 
-// Spokes laced like a real bike wheel: each runs from the hub to the rim at an angle (tangential),
-// alternating direction, rather than straight out from the centre.
+// Spokes run straight from the edge of the hub to the rim, all pointing at the centre.
 const SPOKES = 24;
-const LACING = 0.7; // radians between a spoke's hub end and rim end
 
 function spokesPath(c: number, hubR: number, rimR: number): string {
   const parts: string[] = [];
   for (let i = 0; i < SPOKES; i++) {
     const a = (i / SPOKES) * Math.PI * 2;
-    const b = a + (i % 2 ? LACING : -LACING);
     parts.push(
       `M${(c + hubR * Math.cos(a)).toFixed(1)},${(c + hubR * Math.sin(a)).toFixed(1)}` +
-        `L${(c + rimR * Math.cos(b)).toFixed(1)},${(c + rimR * Math.sin(b)).toFixed(1)}`,
+        `L${(c + rimR * Math.cos(a)).toFixed(1)},${(c + rimR * Math.sin(a)).toFixed(1)}`,
     );
   }
   return parts.join(' ');
