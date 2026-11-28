@@ -1,5 +1,5 @@
 import { createStore, useStore } from '@/lib/store';
-import { saveRide, type Ride, type TranscriptEntry } from '@/storage/rides';
+import { loadRide, saveRide, type Ride, type TranscriptEntry } from '@/storage/rides';
 
 // The live ride and what the home screen shows. Kept apart from the session logic so agents and sensors
 // can read and update the ride without depending on the session (which depends on them).
@@ -37,6 +37,20 @@ export function updateRide(change: (ride: Ride) => void, { immediate = false } =
   saveTimer = null;
   if (immediate) saveRide(ride);
   else saveTimer = setTimeout(() => saveRide(ride), 3000);
+}
+
+// Renames a ride, the live one or a finished one.
+export function renameRide(id: string, title: string) {
+  const clean = title.trim();
+  if (!clean) return;
+  if (currentRide()?.id === id) {
+    updateRide((r) => (r.title = clean), { immediate: true });
+    return;
+  }
+  const ride = loadRide(id);
+  if (!ride) return;
+  ride.title = clean;
+  saveRide(ride);
 }
 
 export function flushRide() {

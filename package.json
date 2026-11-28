@@ -4,6 +4,7 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
+    "@expo-google-fonts/fredoka": "^0.4.1",
     "@fugood/react-native-audio-pcm-stream": "^1.1.4",
     "buffer": "^6.0.3",
     "expo": "~58.1.0",

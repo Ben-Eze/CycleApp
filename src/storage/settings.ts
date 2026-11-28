@@ -1,8 +1,8 @@
 import { readJson, writeJson } from '@/lib/fs';
 import { createStore, useStore } from '@/lib/store';
 
-// Headphone remote gestures: one, two or three presses of the play/pause button (AirPods stem, EarPods).
-export type ButtonGesture = 'single' | 'double' | 'triple' | 'off';
+// Headphone remote gestures: one or two presses of the play/pause button (AirPods stem, EarPods).
+export type ButtonGesture = 'single' | 'double' | 'off';
 
 // How closely the app watches for sudden movement (braking, swerving, a fall) and stops talking.
 export type SafetyLevel = 'off' | 'high' | 'very-high';

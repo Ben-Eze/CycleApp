@@ -8,17 +8,17 @@ import { Icon } from '@/components/Icon';
 import { confirm } from '@/lib/dialog';
 import { Tray } from '@/components/Tray';
 import { endRide, startRide, toggleMute, useSession, wake, type Phase } from '@/ride/session';
-import { colors, space } from '@/theme';
+import { blob, colors, space } from '@/theme';
 
-const BLOB: Record<Phase, { color?: string; label: string }> = {
-  idle: { label: 'Tap to start ride' },
-  loading: { color: colors.paused, label: 'Starting…' },
-  listening: { color: colors.riding, label: 'Tap or use wake button' },
-  awake: { color: colors.awake, label: 'Listening…' },
-  thinking: { color: colors.thinking, label: 'Thinking…' },
-  speaking: { color: colors.thinking, label: 'Speaking' },
-  muted: { color: colors.paused, label: 'Muted' },
-  safety: { color: colors.danger, label: 'Paused' },
+const BLOB: Record<Phase, { color: string; label: string }> = {
+  idle: { color: blob.idle, label: 'Tap to start ride' },
+  loading: { color: blob.loading, label: 'Starting…' },
+  listening: { color: blob.listening, label: 'Tap or use wake button' },
+  awake: { color: blob.awake, label: 'Listening…' },
+  thinking: { color: blob.thinking, label: 'Thinking…' },
+  speaking: { color: blob.thinking, label: 'Speaking' },
+  muted: { color: blob.muted, label: 'Muted' },
+  safety: { color: blob.safety, label: 'Paused' },
 };
 
 function useElapsed(since: number | null) {

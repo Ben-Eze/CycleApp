@@ -5,13 +5,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Blob } from '@/components/Blob';
 import { Icon } from '@/components/Icon';
-import { notify } from '@/lib/dialog';
+import { confirm, notify } from '@/lib/dialog';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Muted, SectionTitle } from '@/components/ui';
 import { startRide, useSession } from '@/ride/session';
-import { addPlanFile, isPdf, isTextFile, planIsEmpty, removePlanFile, setPlanText, usePlan } from '@/storage/plan';
+import { addPlanFile, clearPlan, isPdf, isTextFile, planIsEmpty, removePlanFile, setPlanText, usePlan } from '@/storage/plan';
 import { useSettings } from '@/storage/settings';
-import { colors, space } from '@/theme';
+import { blob, colors, space } from '@/theme';
 
 // Prepare context for a ride (an agenda, a reading, questions to think through), then start the ride with it.
 export default function PlanRide() {
@@ -31,6 +31,10 @@ export default function PlanRide() {
     for (const asset of result.assets) addPlanFile(asset);
   }
 
+  async function confirmClearAll() {
+    if (await confirm('Clear the plan?', 'This removes all files and the text.', 'Clear all', true)) clearPlan();
+  }
+
   async function start() {
     if (riding) {
       notify('A ride is already in progress', 'End it from the home screen first.');
@@ -44,11 +48,21 @@ export default function PlanRide() {
 
   return (
     <KeyboardAvoidingView style={styles.screen} behavior="padding">
-      <ScreenHeader title="Plan ride" />
+      <ScreenHeader
+        title="Plan ride"
+        right={
+          planIsEmpty(plan) ? null : (
+            <Pressable onPress={confirmClearAll} hitSlop={10} accessibilityRole="button">
+              <Text style={styles.clear}>Clear all</Text>
+            </Pressable>
+          )
+        }
+      />
       <ScrollView contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + space.xl }]} keyboardShouldPersistTaps="handled">
         <View style={styles.blob}>
           <Blob
             size={200}
+            color={blob.idle}
             label={planIsEmpty(plan) ? 'Start ride' : 'Start ride with plan'}
             onPress={start}
             accessibilityLabel="Start a ride with this plan"
@@ -78,7 +92,17 @@ export default function PlanRide() {
           </Muted>
         ) : null}
 
-        <SectionTitle>Text</SectionTitle>
+        <SectionTitle
+          right={
+            plan.text ? (
+              <Pressable onPress={() => setPlanText('')} hitSlop={10} accessibilityRole="button" accessibilityLabel="Clear text">
+                <Text style={styles.clear}>Clear</Text>
+              </Pressable>
+            ) : null
+          }
+        >
+          Text
+        </SectionTitle>
         <TextInput
           style={styles.text}
           value={plan.text}
@@ -109,5 +133,6 @@ const styles = StyleSheet.create({
   },
   fileRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.sm },
   fileName: { flex: 1, fontSize: 16 },
+  clear: { fontSize: 15, fontWeight: '600', color: colors.danger },
   text: { minHeight: 180, borderWidth: 1.5, borderColor: colors.ink, padding: space.md, fontSize: 16, lineHeight: 22 },
 });
