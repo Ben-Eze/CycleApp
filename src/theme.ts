@@ -41,7 +41,6 @@ export const wheel = {
   face: '#FDEDE0', // inside the rim, behind the spokes and label
   rim: 'rgba(34, 32, 29, 0.35)',
   spoke: 'rgba(34, 32, 29, 0.22)',
-  hub: '#FAD9BF', // a wide, faded-orange centre that keeps spokes away from the label
   font: 'Fredoka_600SemiBold',
   fontLight: 'Fredoka_500Medium',
 };

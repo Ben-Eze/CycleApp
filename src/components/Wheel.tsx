@@ -35,7 +35,7 @@ export function Wheel({ size = 260, label, sublabel, spinning, onPress, onLongPr
   const tyreR = size * 0.43;
   const tyreWidth = size * 0.075;
   const rimR = tyreR - tyreWidth / 2;
-  const hubR = size * 0.3; // wide enough for the label to sit inside it
+  const hubR = size * 0.3; // spokes stop here, leaving a clear middle for the label
   const spokes = useMemo(() => spokesPath(c, hubR, rimR - 1), [c, hubR, rimR]);
 
   const [scale] = useState(() => new Animated.Value(1));
@@ -85,7 +85,6 @@ export function Wheel({ size = 260, label, sublabel, spinning, onPress, onLongPr
             <Path d={spokes} stroke={wheel.spoke} strokeWidth={1.4} strokeLinecap="round" />
             <Circle cx={c} cy={c} r={tyreR} fill="none" stroke={wheel.tyre} strokeWidth={tyreWidth} />
             <Circle cx={c} cy={c} r={rimR} fill="none" stroke={wheel.rim} strokeWidth={1.5} />
-            <Circle cx={c} cy={c} r={hubR} fill={wheel.hub} stroke={wheel.tyre} strokeWidth={1.5} />
           </Svg>
         </Animated.View>
       </Animated.View>
