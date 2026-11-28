@@ -5,17 +5,17 @@ import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { runResearch } from '@/agent/after-ride';
 import { Icon } from '@/components/Icon';
 import { RideMap } from '@/components/RideMap';
-import { notify, promptText } from '@/lib/dialog';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { Button, Muted, SectionTitle } from '@/components/ui';
-import { runResearch } from '@/agent/after-ride';
+import { Button, Card, Muted, PillButton, SectionTitle } from '@/components/ui';
+import { notify, promptText } from '@/lib/dialog';
 import { renameRide } from '@/ride/live';
 import { useSession } from '@/ride/session';
-import { useSettings } from '@/storage/settings';
 import { loadRide, noteUri, rideBundleUri, rideGpxUri, transcriptText, useRidesIndex, type Note } from '@/storage/rides';
-import { colors, space } from '@/theme';
+import { useSettings } from '@/storage/settings';
+import { colors, pastel, pastelCycle, radius, shadow, space } from '@/theme';
 
 async function share(uri: string, mimeType: string) {
   if (!(await Sharing.isAvailableAsync())) {
@@ -49,6 +49,8 @@ export default function RideScreen() {
   }
 
   const transcript = transcriptText(ride);
+  const started = new Date(ride.startedAt);
+  const minutes = ride.endedAt ? Math.round((ride.endedAt - ride.startedAt) / 60000) : null;
 
   async function rename() {
     const title = await promptText('Rename ride', 'Give this ride a new title.', ride!.title);
@@ -85,17 +87,26 @@ export default function RideScreen() {
       <ScreenHeader
         title={ride.title}
         right={
-          <Pressable onPress={rename} hitSlop={10} accessibilityRole="button" accessibilityLabel="Rename ride">
-            <Icon name="edit" size={22} color={colors.ink} />
+          <Pressable onPress={rename} hitSlop={8} accessibilityRole="button" accessibilityLabel="Rename ride" style={styles.roundButton}>
+            <Icon name="edit" size={18} color={colors.ink} />
           </Pressable>
         }
       />
       <ScrollView contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + space.xl }]}>
+        <Muted>
+          {started.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })} ·{' '}
+          {started.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
+          {minutes !== null ? ` · ${minutes} min` : ' · in progress'}
+        </Muted>
+
         <SectionTitle
           right={
-            <Pressable onPress={copyTranscript} style={styles.iconButton} accessibilityLabel="Copy transcript" hitSlop={8}>
-              <Icon name={copied ? 'check' : 'copy'} size={20} color={colors.ink} />
-            </Pressable>
+            <PillButton
+              label={copied ? 'Copied' : 'Copy'}
+              onPress={copyTranscript}
+              icon={<Icon name={copied ? 'check' : 'copy'} size={15} color={colors.ink} />}
+              accessibilityLabel="Copy transcript"
+            />
           }
         >
           Transcript
@@ -109,10 +120,7 @@ export default function RideScreen() {
         <SectionTitle
           right={
             ride.notes.length ? (
-              <Pressable onPress={shareAll} style={styles.shareAll} accessibilityRole="button" hitSlop={8}>
-                <Text style={styles.shareAllText}>Share all</Text>
-                <Icon name="share" size={18} color={colors.ink} />
-              </Pressable>
+              <PillButton label="Share all" tint={pastel.sky} onPress={shareAll} icon={<Icon name="share" size={15} color={colors.ink} />} />
             ) : null
           }
         >
@@ -120,13 +128,20 @@ export default function RideScreen() {
         </SectionTitle>
         {ride.notes.length ? (
           <View style={styles.files}>
-            {ride.notes.map((note) => (
-              <Pressable key={note.name} onPress={() => shareNote(note)} style={styles.file} accessibilityLabel={`Share ${note.name}`}>
-                <Icon name="share" size={16} color={colors.awake} style={styles.fileShare} />
-                <Text style={styles.fileName} numberOfLines={2}>
+            {ride.notes.map((note, i) => (
+              <Pressable
+                key={note.name}
+                onPress={() => shareNote(note)}
+                accessibilityLabel={`Share ${note.name}`}
+                style={({ pressed }) => [styles.file, { backgroundColor: pastelCycle[i % pastelCycle.length] }, pressed && { opacity: 0.8 }]}
+              >
+                <View style={styles.fileShare}>
+                  <Icon name="share" size={14} color={colors.ink} />
+                </View>
+                <Text style={styles.fileName} numberOfLines={3}>
                   {note.name}
                 </Text>
-                <Text style={styles.fileExt}>.md</Text>
+                <Text style={styles.fileExt}>{note.lines.length} lines · .md</Text>
               </Pressable>
             ))}
           </View>
@@ -134,25 +149,23 @@ export default function RideScreen() {
           <Muted>The agent did not write any files on this ride.</Muted>
         )}
         {pending.length ? (
-          <View style={{ marginTop: space.md, gap: space.sm }}>
+          <Card tint={pastel.butter} style={{ marginTop: space.md, gap: space.sm }}>
             {pending.map((r) => (
-              <Muted key={r.at}>
-                {r.status === 'failed' ? '⚠ ' : '… '}Research: {r.topic}
+              <Text key={r.at} style={styles.research}>
+                {r.status === 'failed' ? 'Research failed: ' : 'Researching after the ride: '}
+                {r.topic}
                 {r.note ? ` (${r.note})` : ''}
-              </Muted>
+              </Text>
             ))}
-            {researching ? <Muted>Researching…</Muted> : null}
-            {canResearch ? <Button title="Research now" kind="secondary" onPress={researchNow} /> : null}
-          </View>
+            {researching ? <Text style={styles.research}>Researching…</Text> : null}
+            {canResearch ? <Button title="Research now" onPress={researchNow} /> : null}
+          </Card>
         ) : null}
 
         <SectionTitle
           right={
             ride.track.length > 1 ? (
-              <Pressable onPress={shareGpx} style={styles.shareAll} hitSlop={8}>
-                <Text style={styles.shareAllText}>GPX</Text>
-                <Icon name="share" size={18} color={colors.ink} />
-              </Pressable>
+              <PillButton label="GPX" tint={pastel.sage} onPress={shareGpx} icon={<Icon name="share" size={15} color={colors.ink} />} />
             ) : null
           }
         >
@@ -167,22 +180,31 @@ export default function RideScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   body: { paddingHorizontal: space.md },
-  iconButton: { borderWidth: 1.5, borderColor: colors.ink, borderRadius: 6, padding: 6 },
-  transcript: { maxHeight: 220, backgroundColor: colors.panel, borderWidth: 1.5, borderColor: colors.ink, padding: space.md },
-  transcriptText: { fontSize: 14, lineHeight: 20, fontFamily: 'Menlo' },
-  shareAll: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  shareAllText: { fontSize: 15, fontWeight: '700', textTransform: 'uppercase' },
-  files: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
-  file: {
-    width: 96,
-    height: 96,
-    borderWidth: 2,
-    borderColor: colors.ink,
-    borderRadius: 14,
-    padding: space.sm,
+  roundButton: {
+    width: 42,
+    height: 42,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...shadow,
+  },
+  transcript: { maxHeight: 240, backgroundColor: colors.sunken, borderRadius: radius.lg, padding: space.md },
+  transcriptText: { fontSize: 13, lineHeight: 20, fontFamily: 'Menlo', color: colors.ink },
+  files: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm + 4 },
+  file: { width: 104, height: 112, borderRadius: radius.lg, padding: space.sm + 4, justifyContent: 'flex-end', gap: 4 },
+  fileShare: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    width: 26,
+    height: 26,
+    borderRadius: radius.pill,
+    backgroundColor: 'rgba(255,255,255,0.7)',
+    alignItems: 'center',
     justifyContent: 'center',
   },
-  fileShare: { position: 'absolute', top: 6, right: 6 },
-  fileName: { fontSize: 13, fontWeight: '600' },
-  fileExt: { fontSize: 12, color: colors.muted },
+  fileName: { fontSize: 14, fontWeight: '600', color: colors.ink },
+  fileExt: { fontSize: 12, color: colors.inkSoft },
+  research: { fontSize: 14, color: colors.ink },
 });

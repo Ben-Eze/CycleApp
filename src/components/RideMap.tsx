@@ -31,14 +31,14 @@ export function RideMap({ track, pins, height = 260 }: { track: TrackPoint[]; pi
   if (Platform.OS !== 'ios') {
     return (
       <View style={[styles.placeholder, { height }]}>
-        <Text style={{ color: colors.muted }}>Maps are available on iOS.</Text>
+        <Text style={{ color: colors.inkSoft }}>Maps are available on iOS.</Text>
       </View>
     );
   }
   if (track.length === 0 && pins.length === 0) {
     return (
       <View style={[styles.placeholder, { height }]}>
-        <Text style={{ color: colors.muted }}>No route recorded for this ride.</Text>
+        <Text style={{ color: colors.inkSoft }}>No route recorded for this ride.</Text>
       </View>
     );
   }
@@ -74,11 +74,9 @@ export function RideMap({ track, pins, height = 260 }: { track: TrackPoint[]; pi
 }
 
 const styles = StyleSheet.create({
-  frame: { borderRadius: 18, overflow: 'hidden', borderWidth: 2, borderColor: colors.ink },
+  frame: { borderRadius: 24, overflow: 'hidden', borderWidth: 1, borderColor: colors.line },
   placeholder: {
-    borderRadius: 18,
-    borderWidth: 2,
-    borderColor: colors.ink,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.panel,

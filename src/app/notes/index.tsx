@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { Icon } from '@/components/Icon';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { confirm } from '@/lib/dialog';
 import { Muted } from '@/components/ui';
+import { confirm } from '@/lib/dialog';
 import { deleteRide, useRidesIndex, type RideSummary } from '@/storage/rides';
-import { colors, space } from '@/theme';
+import { colors, pastelCycle, radius, shadow, space } from '@/theme';
 
 function duration(r: RideSummary) {
   if (!r.endedAt) return 'in progress';
@@ -28,19 +29,28 @@ export default function NotesList() {
       <FlatList
         data={rides}
         keyExtractor={(r) => r.id}
-        ItemSeparatorComponent={() => <View style={styles.sep} />}
+        contentContainerStyle={styles.list}
+        ListHeaderComponent={rides.length ? <Muted style={styles.hint}>Your rides, newest first. Hold one to delete it.</Muted> : undefined}
         ListEmptyComponent={<Muted style={styles.empty}>No rides yet. Start one from the home screen.</Muted>}
-        renderItem={({ item }) => (
+        renderItem={({ item, index }) => (
           <Pressable
             onPress={() => router.push({ pathname: '/notes/[id]', params: { id: item.id } })}
             onLongPress={() => confirmDelete(item)}
-            style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.panel }]}
+            style={({ pressed }) => [styles.card, pressed && { transform: [{ scale: 0.985 }], opacity: 0.9 }]}
           >
-            <Text style={styles.title}>{item.title}</Text>
-            <Text style={styles.meta}>
-              {new Date(item.startedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} · {duration(item)} ·{' '}
-              {item.noteCount} {item.noteCount === 1 ? 'file' : 'files'}
-            </Text>
+            <View style={[styles.tile, { backgroundColor: pastelCycle[index % pastelCycle.length] }]}>
+              <Icon name="notes" size={22} color={colors.ink} />
+            </View>
+            <View style={styles.text}>
+              <Text style={styles.title} numberOfLines={2}>
+                {item.title}
+              </Text>
+              <Text style={styles.meta}>
+                {new Date(item.startedAt).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })} ·{' '}
+                {duration(item)} · {item.noteCount} {item.noteCount === 1 ? 'file' : 'files'}
+              </Text>
+            </View>
+            <Icon name="chevron" size={14} color={colors.inkSoft} />
           </Pressable>
         )}
       />
@@ -50,9 +60,22 @@ export default function NotesList() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
-  row: { paddingHorizontal: space.md, paddingVertical: space.lg },
-  sep: { height: 1.5, backgroundColor: colors.ink },
-  title: { fontSize: 18, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase' },
-  meta: { marginTop: 4, color: colors.muted },
+  list: { paddingHorizontal: space.md, paddingBottom: space.xl, gap: space.sm + 4 },
+  hint: { marginBottom: space.xs },
+  card: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    padding: space.md,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.line,
+    ...shadow,
+  },
+  tile: { width: 48, height: 48, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  text: { flex: 1, gap: 3 },
+  title: { fontSize: 17, fontWeight: '600', color: colors.ink },
+  meta: { fontSize: 14, color: colors.inkSoft },
   empty: { padding: space.lg, textAlign: 'center' },
 });

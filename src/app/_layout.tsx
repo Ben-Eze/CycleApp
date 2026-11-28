@@ -1,3 +1,4 @@
+import { Fraunces_500Medium, Fraunces_600SemiBold } from '@expo-google-fonts/fraunces';
 import { Fredoka_500Medium, Fredoka_600SemiBold, useFonts } from '@expo-google-fonts/fredoka';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -6,8 +7,9 @@ import { StatusBar } from 'expo-status-bar';
 import '@/ride/location';
 
 export default function RootLayout() {
-  // The blob's rounded font. The app renders straight away and switches to it once loaded.
-  useFonts({ Fredoka_500Medium, Fredoka_600SemiBold });
+  // Fredoka: the blob's rounded label. Fraunces: page and section titles.
+  // The app renders straight away and switches to them once loaded.
+  useFonts({ Fredoka_500Medium, Fredoka_600SemiBold, Fraunces_500Medium, Fraunces_600SemiBold });
 
   return (
     <>

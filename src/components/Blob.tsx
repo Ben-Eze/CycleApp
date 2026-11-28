@@ -92,9 +92,9 @@ export function Blob({ size = 260, label, sublabel, color, pulsing, onPress, onL
       accessibilityLabel={accessibilityLabel ?? label}
       style={({ pressed }) => [{ width: size, height: size, opacity: pressed ? 0.85 : 1 }]}
     >
-      <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ scale }, { rotate: rotation }] }]}>
+      <Animated.View style={[StyleSheet.absoluteFill, styles.lift, { transform: [{ scale }, { rotate: rotation }] }]}>
         <Svg width={size} height={size}>
-          <Path d={path} fill={color} stroke={colors.ink} strokeWidth={3} strokeLinejoin="round" />
+          <Path d={path} fill={color} stroke={blob.edge} strokeWidth={2} strokeLinejoin="round" />
         </Svg>
       </Animated.View>
       <View style={styles.labels} pointerEvents="none">
@@ -110,6 +110,8 @@ export function Blob({ size = 260, label, sublabel, color, pulsing, onPress, onL
 }
 
 const styles = StyleSheet.create({
+  // A soft glow under the blob instead of an outline.
+  lift: { shadowColor: '#5A4632', shadowOpacity: 0.16, shadowRadius: 26, shadowOffset: { width: 0, height: 12 } },
   labels: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', paddingHorizontal: '20%' },
   label: { fontFamily: blob.font, color: colors.ink, textAlign: 'center', letterSpacing: 0.5 },
   outline: { position: 'absolute', top: 0, left: 0, right: 0 },
